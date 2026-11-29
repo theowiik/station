@@ -12,9 +12,11 @@ drive next to Windows.
 
 | Command | What it does |
 |---|---|
-| `rebuild` | apply changes from `~/station` (`sudo nixos-rebuild switch --flake ~/station`) |
-| `update` | update every flake input (`flake.lock`), then rebuild. Commit `flake.lock` afterwards |
-| `stn-help` | list the aliases |
+| `nix-rebuild` | apply changes from `~/station` (`sudo nixos-rebuild switch --flake ~/station`) |
+| `nix-update` | update every flake input (`flake.lock`), then rebuild. Commit `flake.lock` afterwards |
+| `nix-update nixpkgs` | update the stable package set, then rebuild |
+| `nix-update nixpkgs-unstable` | update `nixpkgs-unstable` (Codex, Claude Code, T3 Code and Wine), then rebuild |
+| `nix-help` | list the commands |
 | `niri-help [word]` | list niri keybinds, optionally filtered |
 
 A flake only sees files git knows about, so `git add` new files before

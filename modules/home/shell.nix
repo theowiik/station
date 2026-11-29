@@ -8,12 +8,12 @@
   ...
 }:
 let
-  # The aliases, in the order stn-help lists them. Each one becomes a zsh
-  # alias and a line in stn-help, so the two cannot drift apart.
+  # The commands, in the order nix-help lists them. Entries whose name and
+  # command differ also become zsh aliases.
   aliases = [
     {
-      name = "stn-help";
-      command = "stn-help";
+      name = "nix-help";
+      command = "nix-help";
       description = "this overview";
     }
   ]
@@ -25,15 +25,15 @@ let
   }
   ++ [
     {
-      name = "rebuild";
+      name = "nix-rebuild";
       # The flake output is picked by hostname.
       command = "sudo nixos-rebuild switch --flake ~/station";
       description = "apply config changes from ~/station";
     }
     {
-      name = "update";
-      command = "nix flake update --flake ~/station && sudo nixos-rebuild switch --flake ~/station";
-      description = "update all flake inputs (flake.lock), then rebuild";
+      name = "nix-update";
+      command = "nix-update";
+      description = "update all flake inputs, or pass input names to update only those";
     }
     # eza (below) also makes `ls` itself eza, with icons and git status.
     {
@@ -53,20 +53,18 @@ let
     }
   ];
 
-  # stn-help and niri-help are scripts, not aliases, so they are left out of
-  # shellAliases.
   shellAliases = lib.listToAttrs (
     map (a: lib.nameValuePair a.name a.command) (lib.filter (a: a.name != a.command) aliases)
   );
 
   width = lib.foldl' lib.max 0 (map (a: lib.stringLength a.name) aliases);
 
-  stnHelp = pkgs.writeShellScriptBin "stn-help" ''
+  nixHelp = pkgs.writeShellScriptBin "nix-help" ''
     if [ -t 1 ]; then b=$'\e[1m'; d=$'\e[2m'; r=$'\e[0m'; else b= d= r=; fi
 
     printf '%s%s%s  NixOS %s\n\n' "$b" "$(${pkgs.hostname}/bin/hostname)" "$r" "$(nixos-version)"
 
-    printf '%sAliases%s\n' "$b" "$r"
+    printf '%sCommands%s\n' "$b" "$r"
     ${lib.concatMapStrings (a: ''
       printf '  %-${toString width}s  %s\n' ${lib.escapeShellArg a.name} ${lib.escapeShellArg a.description}
       ${lib.optionalString (a.name != a.command) ''
@@ -74,12 +72,12 @@ let
       ''}
     '') aliases}
     printf '\n%sConfig%s\n' "$b" "$r"
-    printf '  ~/station            edit here, then run rebuild\n'
+    printf '  ~/station            edit here, then run nix-rebuild\n'
     printf '  ~/station/README.md  install notes and layout of the repo\n'
   '';
 in
 lib.mkIf osConfig.my.shell.enable {
-  home.packages = [ stnHelp ];
+  home.packages = [ nixHelp ];
 
   programs.zsh = {
     enable = true;
@@ -106,6 +104,10 @@ lib.mkIf osConfig.my.shell.enable {
 
     initContent = ''
       bindkey -e
+
+      function nix-update {
+        nix flake update --flake ~/station "$@" && sudo nixos-rebuild switch --flake ~/station
+      }
     '';
   };
 
