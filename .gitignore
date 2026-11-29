@@ -9,8 +9,7 @@ result-*
 .DS_Store
 Thumbs.db
 
-# Plaintext secrets must never be committed. Secrets management (sops-nix)
-# is a TODO, see "Secrets" in README.md.
+# Plaintext secrets must never be committed.
 *.key
 *.pem
 *.secret

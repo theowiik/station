@@ -42,7 +42,6 @@ in
       # With driver 545 and newer it also turns on nvidia-drm.fbdev.
       modesetting.enable = true;
 
-      # TODO(suspend): see my.nvidia.powerManagement in the host file.
       powerManagement.enable = cfg.powerManagement;
 
       nvidiaSettings = true;

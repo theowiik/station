@@ -82,24 +82,7 @@ in
   hardware.cpu.amd.updateMicrocode = true;
   hardware.enableRedistributableFirmware = true;
 
-  # TODO(suspend): untested. Hibernation is off for every host
-  # (modules/nixos/base.nix); suspend is still allowed. On the real machine,
-  # run `systemctl suspend` and wake it up. If the screen stays black or the
-  # desktop is corrupted after resume, set this to true (it turns on
-  # hardware.nvidia.powerManagement, which saves video memory over suspend),
-  # rebuild and test again. If suspend still fails, add
-  # `systemd.sleep.settings.Sleep.AllowSuspend = "no";` here.
   my.nvidia.powerManagement = false;
-
-  # TODO(gpu): the integrated Radeon GPU of the 9800X3D is enabled in the
-  # firmware, so Linux sees two GPUs. In Windows the monitor runs on the
-  # RTX 3070 and nothing uses the integrated GPU. Niri and Hyprland should
-  # pick the GPU the firmware booted on. If one of them renders on the wrong
-  # GPU (black screen, or very slow), look up the RTX 3070 with
-  # `ls -l /dev/dri/by-path` and set the matching option below, or turn the
-  # integrated GPU off in the firmware.
-  # my.desktop.niri.renderDevice = "/dev/dri/renderD128";
-  # my.desktop.hyprland.drmDevices = "/dev/dri/card1";
 
   # Monitors in niri: the BenQ stands left of the LG, bottom edges aligned.
   # The Samsung (a TV on DP-5) stays off; it is not a desk monitor.
@@ -121,19 +104,7 @@ in
     }
   '';
 
-  # TODO(steam): if the Steam window is completely black in the niri session,
-  # set this to true (see modules/nixos/gaming.nix).
   my.gaming.steamDisableGpuCompositing = false;
-
-  # TODO(secure-boot): Secure Boot is on in the firmware. The NixOS installer
-  # and systemd-boot are not signed, so turn Secure Boot off before installing.
-  # To use NixOS with Secure Boot on later (some Windows anti-cheat games
-  # require it), look at lanzaboote.
-
-  # TODO(windows): Windows stays on its own drive and boots from the firmware
-  # boot menu (F11 on MSI boards). To add it to the systemd-boot menu instead,
-  # see boot.loader.systemd-boot.windows; it needs the EFI device handle of the
-  # Windows drive, which can only be read on the machine.
 
   system.stateVersion = "26.05";
 }

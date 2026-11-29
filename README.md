@@ -42,7 +42,7 @@ A flake only sees files git knows about, so `git add` new files before rebuildin
 ```
 flake.nix                 inputs and the station host
 hosts/
-  station/                the desktop: monitors, NVIDIA, gaming, TODOs
+  station/                the desktop: monitors, NVIDIA, gaming
 modules/
   nixos/                  system modules, each behind a my.<name>.enable switch
     base.nix              Nix settings, garbage collection, boot loader
@@ -93,7 +93,6 @@ Hyprland: Super+D launcher, Super+T terminal, Super+E files, Super+Q close, Supe
 - Launch options: `mangohud %command%`, `gamemoderun %command%`, or both.
 - If a fullscreen game misbehaves in niri (cursor escapes, wrong size), run it through gamescope:
   `gamescope -f -W 2560 -H 1440 --force-grab-cursor --backend sdl -- %command%`.
-- If the Steam window is completely black in niri, see `TODO(steam)`.
 
 ## Rolling back
 
@@ -101,20 +100,6 @@ Every rebuild adds a boot menu entry.
 To go back, reboot, press an arrow key in the systemd-boot menu and pick an older generation.
 That boots it once.
 To make it stick, run `sudo nixos-rebuild switch --rollback`, or revert the change in git and rebuild.
-
-## Open TODOs
-
-Run `grep -rn 'TODO(' .` to find them in the code.
-
-- `TODO(suspend)`: suspend is untested.
-  Hibernation is off on purpose.
-- `TODO(gpu)`: check that the sessions run on the RTX 3070, not the iGPU.
-- `TODO(steam)`: a switch for the black Steam window workaround.
-- `TODO(windows)`: Windows boots from the firmware boot menu (F11) for now.
-- `TODO(git)`: commit name and email aren't set in the config.
-- Secrets management (sops-nix) isn't set up.
-  There are no secrets in the repo.
-  Passwords are set with `passwd` and stay on the machine.
 
 ## Reinstalling
 

@@ -69,8 +69,7 @@
       efi.canTouchEfiVariables = true;
     };
 
-    # Never hibernate. Suspend stays available; whether it works on the
-    # hardware is a TODO in each host file.
+    # Never hibernate. Suspend stays available.
     systemd.sleep.settings.Sleep = {
       AllowHibernation = "no";
       AllowHybridSleep = "no";
