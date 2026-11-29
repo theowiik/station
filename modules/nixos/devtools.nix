@@ -28,6 +28,23 @@
     # effectively root access. Takes effect after logging out and back in.
     users.users.${config.my.user.name}.extraGroups = [ "docker" ];
 
+    # ESP32 boards (Espressif, USB vendor 303a), such as ESP-Mosaico. uaccess
+    # gives the user logged in at the machine access to the raw USB device and
+    # its serial ports (/dev/ttyACM*), which ESP-Mosaico's mosaico.py uses.
+    # It applies on plug-in, with no group and no new login. uaccess only works
+    # in a rules file sorted before systemd's 73-seat-late.rules, so this is a
+    # 70- file; services.udev.extraRules lands in 99-local.rules, too late.
+    services.udev.packages = [
+      (pkgs.writeTextFile {
+        name = "espressif-udev-rules";
+        destination = "/lib/udev/rules.d/70-espressif.rules";
+        text = ''
+          SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", TAG+="uaccess"
+          SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", TAG+="uaccess"
+        '';
+      })
+    ];
+
     # Lets prebuilt Linux binaries run, such as the Godot that mise downloads.
     # NixOS has no /lib64/ld-linux-x86-64.so.2 and no /usr/lib, so these
     # binaries fail with "Could not start dynamically linked executable".
