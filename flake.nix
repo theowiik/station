@@ -7,7 +7,10 @@
 
     # Claude Code, Codex and T3 Code release far faster than the stable channel
     # backports them, so those packages come from unstable instead. So does
-    # Wine, for a fix FL Studio needs (see modules/nixos/flstudio.nix).
+    # Wine, for a fix FL Studio needs (see modules/nixos/flstudio.nix). And Deno
+    # and yt-dlp: yt-dlp needs a recent version to keep up with YouTube, and
+    # stable sometimes ships a Deno the binary cache has not built yet, which
+    # then compiles V8 from source and fails. Unstable has both cached.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # The Home Manager branch that matches NixOS 26.05.
@@ -33,6 +36,8 @@
         "codex"
         "t3code"
         "wineWow64Packages"
+        "deno"
+        "yt-dlp"
       ];
 
       # This pkgs set is built outside the NixOS module system, so the
