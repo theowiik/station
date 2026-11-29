@@ -7,6 +7,8 @@
   ...
 }:
 lib.mkIf config.my.desktop.enable {
+  programs.localsend.enable = true;
+
   environment.systemPackages = with pkgs; [
     (callPackage ../../../pkgs/helium.nix { }) # browser, wraps the official AppImage
     # Notion has no Linux app, so this opens the Notion web app as a window in
