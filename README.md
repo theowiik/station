@@ -1,12 +1,11 @@
 # station
 
-My NixOS config for my own gaming desktop. It's not a general-purpose
-template. The hardware, monitors, user name (`theo`), keyboard layout and app
-picks are all for this one machine and the way I use it. Feel free to borrow
-pieces, but don't expect it to work on other hardware as is.
+My NixOS config for my own gaming desktop.
+It's not a general-purpose template.
+The hardware, monitors, user name (`theo`), keyboard layout and app picks are all for this one machine and the way I use it.
+Feel free to borrow pieces, but don't expect it to work on other hardware as is.
 
-The machine is `station`: Ryzen 7 9800X3D, RTX 3070, with NixOS on its own
-drive next to Windows.
+The machine is `station`: Ryzen 7 9800X3D, RTX 3070, with NixOS on its own drive next to Windows.
 
 ## Everyday use
 
@@ -20,8 +19,7 @@ drive next to Windows.
 | `niri-help [word]` | list niri keybinds, optionally filtered |
 | `kitty-help` | kitty keys for tabs, splits and scrollback |
 
-A flake only sees files git knows about, so `git add` new files before
-rebuilding.
+A flake only sees files git knows about, so `git add` new files before rebuilding.
 
 ## What's in it
 
@@ -64,9 +62,10 @@ wallpapers/
 
 ## Sessions and keys
 
-At the tuigreet login screen, press **F3** to choose niri or Hyprland. It
-remembers the last choice. F12 opens the power menu. If a session fails,
-you land back at the login screen.
+At the tuigreet login screen, press **F3** to choose niri or Hyprland.
+It remembers the last choice.
+F12 opens the power menu.
+If a session fails, you land back at the login screen.
 
 niri (Super is the Windows key):
 
@@ -86,46 +85,45 @@ niri (Super is the Windows key):
 | Super+Shift+/ | all keybinds |
 | Super+Shift+E | quit niri |
 
-Hyprland: Super+D launcher, Super+T terminal, Super+E files, Super+Q close,
-Super+1–0 workspaces, Super+Shift+1–0 move window, Super+F maximize,
-Super+Shift+F fullscreen, Super+Alt+L lock, Print area screenshot,
-Super+Shift+E quit.
+Hyprland: Super+D launcher, Super+T terminal, Super+E files, Super+Q close, Super+1–0 workspaces, Super+Shift+1–0 move window, Super+F maximize, Super+Shift+F fullscreen, Super+Alt+L lock, Print area screenshot, Super+Shift+E quit.
 
 ## Gaming notes
 
 - Proton-GE is under Steam, Properties, Compatibility.
 - Launch options: `mangohud %command%`, `gamemoderun %command%`, or both.
-- If a fullscreen game misbehaves in niri (cursor escapes, wrong size), run it
-  through gamescope:
+- If a fullscreen game misbehaves in niri (cursor escapes, wrong size), run it through gamescope:
   `gamescope -f -W 2560 -H 1440 --force-grab-cursor --backend sdl -- %command%`.
 - If the Steam window is completely black in niri, see `TODO(steam)`.
 
 ## Rolling back
 
-Every rebuild adds a boot menu entry. To go back, reboot, press an arrow key
-in the systemd-boot menu and pick an older generation. That boots it once.
-To make it stick, run `sudo nixos-rebuild switch --rollback`, or revert the
-change in git and rebuild.
+Every rebuild adds a boot menu entry.
+To go back, reboot, press an arrow key in the systemd-boot menu and pick an older generation.
+That boots it once.
+To make it stick, run `sudo nixos-rebuild switch --rollback`, or revert the change in git and rebuild.
 
 ## Open TODOs
 
 Run `grep -rn 'TODO(' .` to find them in the code.
 
-- `TODO(suspend)`: suspend is untested. Hibernation is off on purpose.
+- `TODO(suspend)`: suspend is untested.
+  Hibernation is off on purpose.
 - `TODO(gpu)`: check that the sessions run on the RTX 3070, not the iGPU.
 - `TODO(steam)`: a switch for the black Steam window workaround.
 - `TODO(windows)`: Windows boots from the firmware boot menu (F11) for now.
 - `TODO(git)`: commit name and email aren't set in the config.
-- Secrets management (sops-nix) isn't set up. There are no secrets in the
-  repo. Passwords are set with `passwd` and stay on the machine.
+- Secrets management (sops-nix) isn't set up.
+  There are no secrets in the repo.
+  Passwords are set with `passwd` and stay on the machine.
 
 ## Reinstalling
 
-NixOS goes on its own drive. Leave the Windows drive alone. Secure Boot must
-be off in the firmware (Del at power on).
+NixOS goes on its own drive.
+Leave the Windows drive alone.
+Secure Boot must be off in the firmware (Del at power on).
 
-1. Boot the NixOS 26.05 ISO (F11 for the boot menu). Install with "No
-   desktop", the Swedish keyboard and the user `theo`.
+1. Boot the NixOS 26.05 ISO (F11 for the boot menu).
+   Install with "No desktop", the Swedish keyboard and the user `theo`.
 2. Log in on the text console and run:
 
    ```sh
