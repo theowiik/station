@@ -17,12 +17,20 @@ let
       description = "this overview";
     }
   ]
-  # niri-help comes from modules/home/niri.nix, which only exists with a desktop.
-  ++ lib.optional osConfig.my.desktop.enable {
-    name = "niri-help";
-    command = "niri-help";
-    description = "niri keybinds; niri-help <word> filters them";
-  }
+  # niri-help and kitty-help come from modules/home/niri.nix and
+  # modules/home/terminal.nix, which only exist with a desktop.
+  ++ lib.optionals osConfig.my.desktop.enable [
+    {
+      name = "niri-help";
+      command = "niri-help";
+      description = "niri keybinds; niri-help <word> filters them";
+    }
+    {
+      name = "kitty-help";
+      command = "kitty-help";
+      description = "kitty keys for tabs, splits and scrollback";
+    }
+  ]
   ++ [
     {
       name = "nix-rebuild";
@@ -204,7 +212,7 @@ lib.mkIf osConfig.my.shell.enable {
       };
 
       character = {
-        success_symbol = "[ ](bold green)"; # extra space: the logo is wider than one cell
+        success_symbol = "[ ](bold green)"; # the space keeps the logo apart from what you type
         error_symbol = "[ ](bold red)";
       };
     };

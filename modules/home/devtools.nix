@@ -42,7 +42,7 @@ lib.mkIf osConfig.my.devtools.enable {
     jq
     btop
     tree
-    chafa # show images in the terminal (Ghostty supports real images)
+    chafa # show images in the terminal (kitty supports real images)
     file
     gnumake
     unzip

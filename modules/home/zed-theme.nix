@@ -129,7 +129,7 @@ in
         "version_control.conflict_marker.ours" = alpha p.green "1a";
         "version_control.conflict_marker.theirs" = alpha accent "1a";
 
-        # Terminal, the same colors as Ghostty
+        # Terminal, the same colors as kitty
         "terminal.background" = p.base;
         "terminal.foreground" = p.text;
         "terminal.bright_foreground" = p.text;

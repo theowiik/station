@@ -15,7 +15,7 @@ let
 
   niri = osConfig.programs.niri.package;
   dms = lib.getExe osConfig.programs.dms-shell.package;
-  ghostty = lib.getExe pkgs.ghostty;
+  kitty = lib.getExe pkgs.kitty;
   nautilus = lib.getExe pkgs.nautilus;
   wpctl = lib.getExe' osConfig.services.pipewire.wireplumber.package "wpctl";
   playerctl = lib.getExe pkgs.playerctl;
@@ -125,8 +125,8 @@ let
         Mod+Shift+Slash { show-hotkey-overlay; }
 
         // Programs and DankMaterialShell.
-        Mod+T hotkey-overlay-title="Terminal: Ghostty" { spawn "${ghostty}"; }
-        Mod+Return hotkey-overlay-title=null { spawn "${ghostty}"; }
+        Mod+T hotkey-overlay-title="Terminal: kitty" { spawn "${kitty}"; }
+        Mod+Return hotkey-overlay-title=null { spawn "${kitty}"; }
         Mod+D hotkey-overlay-title="App launcher" { spawn ${dmsCall "spotlight toggle"}; }
         Mod+Space hotkey-overlay-title=null { spawn ${dmsCall "spotlight toggle"}; }
         Mod+E hotkey-overlay-title="File manager" { spawn "${nautilus}" "--new-window"; }
