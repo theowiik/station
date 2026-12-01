@@ -1,0 +1,35 @@
+/* ==UserStyle==
+@name           Beerizer Debloated
+@namespace      github.com/theowiik/station
+@version        1.1.0
+@description    Hides what I don't use on Beerizer: other shops, account buttons, promos, ads and the footer.
+@author         Theo Wiik
+@updateURL      https://raw.githubusercontent.com/theowiik/station/main/misc/userstyles/beerizer-debloated.user.css
+==/UserStyle== */
+
+@-moz-document domain("beerizer.com") {
+  /* Shops other than Systembolaget: the logo grid above the list and the
+     shop picker in the search box. */
+  #select-shop,
+  #search-box .select-shop-wrapper,
+
+  /* Header buttons: light/dark switch, log in, country, and the
+     Alerts/Lists/Stash/Purchases/Cart row. */
+  #theme-toggle,
+  #new-nav-header .nav-extras,
+  #new-nav-header .nav-secondary,
+
+  /* Promos and ads: the premium banners between and after the beers (they
+     change wording, so this hides anything in the list that isn't a beer),
+     "Buying beers is easy", Bundle Maker and the big premium box. */
+  .beer-table > :not(.beer-row),
+  .alert:has(a[href*="premium"]),
+  .promo-bundle-maker,
+  .promotions,
+
+  /* Footer and cookie bar. */
+  #site-footer,
+  #cookie-consent-footer {
+    display: none !important;
+  }
+}
