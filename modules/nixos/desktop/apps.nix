@@ -1,4 +1,4 @@
-# Apps every desktop gets: browsers, password manager, Discord, Signal, Spotify, Notion, Krita, Inkscape, image viewer, file manager
+# Apps every desktop gets: browsers, password manager, Discord, Signal, WhatsApp, Spotify, Notion, Krita, Inkscape, image viewer, file manager
 # and small GUI tools.
 {
   config,
@@ -20,6 +20,15 @@ lib.mkIf config.my.desktop.enable {
       exec = "helium --app=https://app.notion.com";
       icon = "notion";
       categories = [ "Office" ];
+    })
+    # WhatsApp has no Linux app either, so the same trick for WhatsApp Web.
+    (makeDesktopItem {
+      name = "whatsapp";
+      desktopName = "WhatsApp";
+      comment = "Messaging";
+      exec = "helium --app=https://web.whatsapp.com";
+      icon = "whatsapp";
+      categories = [ "Network" ];
     })
     mullvad-browser # privacy browser (Tor Browser without Tor)
     bitwarden-desktop # password manager
