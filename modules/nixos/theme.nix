@@ -91,8 +91,11 @@ in
         package = pkgs.inter;
       };
       mono = namedPackage "Monospace font for the terminal and code." {
-        name = "VictorMono Nerd Font"; # Victor Mono, with cursive italics
-        package = pkgs.nerd-fonts.victor-mono;
+        name = "DankMono Nerd Font"; # Dank Mono, with cursive italics
+        # Paid font, encrypted in the repo with git-crypt (fonts/).
+        package = pkgs.runCommand "dank-mono-nerd-font" { } ''
+          install -Dm444 -t $out/share/fonts/opentype ${../../fonts/dank-mono}/*.otf
+        '';
       };
       size = mkOption {
         type = types.ints.positive;

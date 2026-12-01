@@ -44,6 +44,7 @@ lib.mkIf osConfig.my.devtools.enable {
     tree
     chafa # show images in the terminal (kitty supports real images)
     file
+    git-crypt # decrypts the paid fonts in fonts/ (git-crypt unlock <key>)
     gnumake
     unzip
     nil # Nix language server
