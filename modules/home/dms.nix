@@ -1,4 +1,4 @@
-# DankMaterialShell user settings: colors, fonts and wallpaper from my.theme.
+# DankMaterialShell user settings: colors, fonts, wallpaper and the bar layout.
 #
 # DMS keeps its settings in ~/.config/DankMaterialShell/settings.json and
 # ~/.local/state/DankMaterialShell/session.json and rewrites those files
@@ -81,11 +81,72 @@ let
     acMonitorTimeout = 1800;
     acLockTimeout = 0;
     acSuspendTimeout = 0;
+
+    # The top bar. This is a list, so it replaces the whole bar config in DMS
+    # on every activation: change the bar here, not in DMS.
+    barConfigs = [
+      {
+        id = "default";
+        name = "Main Bar";
+        enabled = true;
+        position = 0; # top
+        screenPreferences = [ "all" ];
+        showOnLastDisplay = true;
+        leftWidgets = [
+          "launcherButton"
+          "workspaceSwitcher"
+          "focusedWindow"
+        ];
+        # DMS centers the middle widget of an odd-length list on the screen
+        # (or the gap between the two middle ones of an even-length list), so
+        # keep this odd for the clock to sit in the middle.
+        centerWidgets = [
+          "music"
+          "clock"
+          "pixelSmiley"
+        ];
+        rightWidgets = [
+          "systemTray"
+          "clipboard"
+          "cpuUsage"
+          "memUsage"
+          "notificationButton"
+          "battery"
+          "controlCenterButton"
+        ];
+        spacing = 4;
+        innerPadding = 4;
+        bottomGap = 0;
+        transparency = 1;
+        widgetTransparency = 1;
+        squareCorners = false;
+        noBackground = false;
+        gothCornersEnabled = false;
+        gothCornerRadiusOverride = false;
+        gothCornerRadiusValue = 12;
+        borderEnabled = false;
+        borderColor = "surfaceText";
+        borderOpacity = 1;
+        borderThickness = 1;
+        fontScale = 1;
+        autoHide = false;
+        autoHideDelay = 250;
+        openOnOverview = false;
+        visible = true;
+        popupGapsAuto = true;
+        popupGapsManual = 4;
+      }
+    ];
   };
 
   session = json "dms-session.json" {
     wallpaperPath = "${theme.wallpaper}";
     isLightMode = false;
+  };
+
+  # Plugins from ./dms-plugins that are turned on.
+  pluginSettings = json "dms-plugin-settings.json" {
+    pixelSmiley.enabled = true;
   };
 
   # Merge the keys of $2 into the JSON file $1, or create $1 from $2.
@@ -114,5 +175,8 @@ lib.mkIf osConfig.my.desktop.enable {
   home.activation.dmsSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run ${mergeJson} "${config.xdg.configHome}/DankMaterialShell/settings.json" ${settings}
     run ${mergeJson} "${config.xdg.stateHome}/DankMaterialShell/session.json" ${session}
+    run ${mergeJson} "${config.xdg.configHome}/DankMaterialShell/plugin_settings.json" ${pluginSettings}
   '';
+
+  xdg.configFile."DankMaterialShell/plugins/pixelSmiley".source = ./dms-plugins/pixelSmiley;
 }

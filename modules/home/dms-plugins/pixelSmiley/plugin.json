@@ -1,0 +1,11 @@
+{
+    "id": "pixelSmiley",
+    "name": "Smiley",
+    "description": "A little smiley that looks around, click him for a bigger view",
+    "version": "1.0.0",
+    "author": "Theo Wiik",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./SmileyWidget.qml",
+    "icon": "mood"
+}
