@@ -50,8 +50,34 @@ in
     hardware.uinput.enable = true;
     services.udev.packages = [ pkgs.game-devices-udev-rules ];
 
+    # Mouse acceleration curve (maccel). It runs in the kernel, below the
+    # compositor, so niri and Hyprland keep their accel profile on "flat".
+    # Try values live with `maccel tui` (lost on reboot), then put them here.
+    hardware.maccel = {
+      enable = true;
+      enableCli = true;
+      parameters = {
+        # Natural: 1x below the offset, then a smooth rise towards the limit,
+        # so slow aim stays precise and fast flicks go further.
+        mode = "natural";
+        sensMultiplier = 1.0;
+        inputDpi = 800.0;
+        # Input speed where acceleration starts, flat 1x below it. In counts/ms
+        # at 1000 DPI, so 1.0 is about 2.54 cm/s; 15 is about 38 cm/s.
+        offset = 15.0;
+        decayRate = 0.1; # how quickly it reaches the limit
+        # Max multiplier, reached on fast flicks. CS2 at 0.42 sens and 800 DPI
+        # is about 124 cm/360 (62 cm per 180); 3x brings a 180 to about 21 cm.
+        limit = 3.0;
+      };
+    };
+
     # gamemode's polkit rules let this group change the CPU governor.
-    users.users.${config.my.user.name}.extraGroups = [ "gamemode" ];
+    # The maccel group lets maccel tui and maccel set run without sudo.
+    users.users.${config.my.user.name}.extraGroups = [
+      "gamemode"
+      "maccel"
+    ];
 
     my.unfreePackages = [
       "steam"

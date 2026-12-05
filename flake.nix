@@ -18,6 +18,13 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # maccel, a mouse acceleration kernel module with curves for games (like
+    # Raw Accel on Windows). Not in nixpkgs; its own flake has the NixOS module.
+    maccel = {
+      url = "github:Gnarus-G/maccel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -25,6 +32,7 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
+      maccel,
       ...
     }:
     let
@@ -56,6 +64,7 @@
         nixpkgs.lib.nixosSystem {
           modules = [
             home-manager.nixosModules.home-manager
+            maccel.nixosModules.default
             ./modules/nixos
             hostDir
             { nixpkgs.overlays = [ unstableOverlay ]; }
