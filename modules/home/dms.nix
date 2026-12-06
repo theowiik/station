@@ -107,6 +107,7 @@ let
         ];
         rightWidgets = [
           "systemTray"
+          "dockerContainers"
           "clipboard"
           "cpuUsage"
           "memUsage"
@@ -147,6 +148,7 @@ let
   # Plugins from ./dms-plugins that are turned on.
   pluginSettings = json "dms-plugin-settings.json" {
     pixelSmiley.enabled = true;
+    dockerContainers.enabled = true;
   };
 
   # Merge the keys of $2 into the JSON file $1, or create $1 from $2.
@@ -179,4 +181,5 @@ lib.mkIf osConfig.my.desktop.enable {
   '';
 
   xdg.configFile."DankMaterialShell/plugins/pixelSmiley".source = ./dms-plugins/pixelSmiley;
+  xdg.configFile."DankMaterialShell/plugins/dockerContainers".source = ./dms-plugins/dockerContainers;
 }
