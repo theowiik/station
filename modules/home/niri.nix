@@ -19,6 +19,7 @@ let
   nautilus = lib.getExe pkgs.nautilus;
   wpctl = lib.getExe' osConfig.services.pipewire.wireplumber.package "wpctl";
   playerctl = lib.getExe pkgs.playerctl;
+  wayscriber = lib.getExe pkgs.wayscriber;
 
   # A bind that calls DankMaterialShell over IPC, for example
   # `dmsCall "spotlight toggle"` runs `dms ipc call spotlight toggle`.
@@ -135,6 +136,8 @@ let
         Mod+X hotkey-overlay-title="Power menu" { spawn ${dmsCall "powermenu toggle"}; }
         Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn ${dmsCall "lock lock"}; }
         Ctrl+Shift+Escape hotkey-overlay-title="Task manager" { spawn ${dmsCall "processlist focusOrToggle"}; }
+        // Draw on the screen. Escape closes it and throws the drawing away.
+        Mod+A hotkey-overlay-title="Draw on the screen" { spawn "${wayscriber}" "--active" "--no-resume-session"; }
 
         // Volume and media keys. They work on the lock screen too.
         XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+" "-l" "1.0"; }
