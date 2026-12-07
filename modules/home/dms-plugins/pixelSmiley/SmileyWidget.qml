@@ -182,14 +182,20 @@ PluginComponent {
         readonly property var paintInputs: [lookX, lookY, pixels, Theme.primary, Theme.primaryText]
         onPaintInputsChanged: canvas.requestPaint()
 
-        // Drawn at `pixels` resolution and scaled up without smoothing.
+        // Drawn at `pixels` resolution, then shown at full size through a
+        // texture without smoothing (the canvas's own `smooth: false` isn't
+        // reliable and blurs him after a restart).
+        ShaderEffectSource {
+            anchors.fill: parent
+            sourceItem: canvas
+            hideSource: true
+            smooth: false
+        }
+
         Canvas {
             id: canvas
             width: face.pixels
             height: face.pixels
-            scale: face.size / face.pixels
-            transformOrigin: Item.TopLeft
-            smooth: false
 
             onPaint: {
                 const ctx = getContext("2d");
