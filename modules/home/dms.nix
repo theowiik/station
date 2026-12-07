@@ -107,7 +107,7 @@ let
         ];
         rightWidgets = [
           "systemTray"
-          "dockerContainers"
+          "dockerManager"
           "clipboard"
           "cpuUsage"
           "memUsage"
@@ -148,7 +148,10 @@ let
   # Plugins from ./dms-plugins that are turned on.
   pluginSettings = json "dms-plugin-settings.json" {
     pixelSmiley.enabled = true;
-    dockerContainers.enabled = true;
+    dockerManager = {
+      enabled = true;
+      terminalApp = "kitty --hold";
+    };
   };
 
   # Merge the keys of $2 into the JSON file $1, or create $1 from $2.
@@ -178,8 +181,14 @@ lib.mkIf osConfig.my.desktop.enable {
     run ${mergeJson} "${config.xdg.configHome}/DankMaterialShell/settings.json" ${settings}
     run ${mergeJson} "${config.xdg.stateHome}/DankMaterialShell/session.json" ${session}
     run ${mergeJson} "${config.xdg.configHome}/DankMaterialShell/plugin_settings.json" ${pluginSettings}
+    # Quickshell caches compiled QML and only recompiles a file when its
+    # modification time changes. Every file in the Nix store has the same
+    # time, so an updated plugin would keep running its old code.
+    run rm -rf "${config.xdg.cacheHome}/quickshell/qmlcache"
   '';
 
   xdg.configFile."DankMaterialShell/plugins/pixelSmiley".source = ./dms-plugins/pixelSmiley;
-  xdg.configFile."DankMaterialShell/plugins/dockerContainers".source = ./dms-plugins/dockerContainers;
+  xdg.configFile."DankMaterialShell/plugins/dockerManager".source =
+    pkgs.callPackage ../../pkgs/dms-docker-manager.nix
+      { };
 }
