@@ -36,6 +36,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./nas.nix
+    ./nas-backup.nix
   ];
 
   networking.hostName = "station";
