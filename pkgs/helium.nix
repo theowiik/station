@@ -13,17 +13,23 @@
 }:
 let
   pname = "helium";
-  version = "0.21.3.1";
+  version = "0.22.5.1";
 
   src = fetchurl {
     url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-${version}-x86_64.AppImage";
-    hash = "sha256-qFQFlsk6RGMWBWAvO8Tu2lv/g+saOosC5NBKTIRz4p0=";
+    hash = "sha256-l1vGVHSlvx1BDDa50OkUEjy+ZgkwQ8Ho213IaNNiOVU=";
   };
 
   contents = appimageTools.extract { inherit pname version src; };
 in
 appimageTools.wrapType2 {
   inherit pname version src;
+
+  # niri spawns binds from a short-lived "Command Spawner" thread, and
+  # bubblewrap's --die-with-parent kills the sandbox as soon as that thread
+  # exits, so Mod+B almost never opened a window. Without it the browser
+  # survives; it still exits normally when its last window closes.
+  dieWithParent = false;
 
   # The desktop file says Exec=helium and Icon=helium, which match the
   # wrapper name and the icon below.
