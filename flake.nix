@@ -10,7 +10,9 @@
     # Wine, for a fix FL Studio needs (see modules/nixos/flstudio.nix). And Deno
     # and yt-dlp: yt-dlp needs a recent version to keep up with YouTube, and
     # stable sometimes ships a Deno the binary cache has not built yet, which
-    # then compiles V8 from source and fails. Unstable has both cached.
+    # then compiles V8 from source and fails. Unstable has both cached. And
+    # DankMaterialShell (dms-shell), whose 2.x plugins need more than the
+    # stable 1.4.6 has.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # The Home Manager branch that matches NixOS 26.05.
@@ -46,6 +48,7 @@
         "wineWow64Packages"
         "deno"
         "yt-dlp"
+        "dms-shell"
       ];
 
       # This pkgs set is built outside the NixOS module system, so the
