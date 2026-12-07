@@ -50,7 +50,13 @@ lib.mkIf osConfig.my.devtools.enable {
     nil # Nix language server
     nixfmt
     uv # Python package and project manager; mise.toml pins override it per project
-    claude-code # unfree (modules/nixos/devtools.nix), from unstable (flake.nix)
+    # unfree (modules/nixos/devtools.nix), from unstable (flake.nix).
+    # Its wrapper exports LD_LIBRARY_PATH=<alsa-lib> (for voice input), which
+    # every command Claude runs would inherit, breaking tools from other
+    # nixpkgs revisions with "GLIBC_2.xx not found". ~/.claude/settings.json
+    # sets "env": { "LD_LIBRARY_PATH": "" } so only Claude itself keeps it.
+    # (Patching alsa-lib into the RPATH instead breaks the Bun binary.)
+    claude-code
     codex # OpenAI's coding agent CLI, from unstable (flake.nix)
     t3code # GUI for coding agents, from unstable (flake.nix)
   ];
