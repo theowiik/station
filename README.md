@@ -31,8 +31,8 @@ A flake only sees files git knows about, so `git add` new files before rebuildin
 | Gaming | Steam with Proton-GE, gamemode, gamescope, MangoHud, protontricks, controller rules |
 | Music | `flstudio` launcher for FL Studio under Wine, with WineASIO for low latency through PipeWire. FL Studio itself is installed by hand (see `modules/nixos/flstudio.nix`) |
 | Windows VM | KVM/QEMU with libvirt and virt-manager, TPM 2.0 and UEFI for Windows 11, VirtIO drivers ISO. The VM is created by hand (see `modules/nixos/windows-vm.nix`) |
-| Apps | Helium, Bitwarden, Discord, Signal, Spotify, Zed, Krita, Inkscape, Loupe, Nautilus, kitty, DaVinci Resolve, Blender |
-| Services | PipeWire, Bluetooth, NetworkManager, Tailscale, Syncthing, Avahi (`station.local`), USB automount, screen sharing portals, Synology shares in `/mnt/syno` |
+| Apps | Helium, Bitwarden, Discord, Fluxer, Signal, Element, Spotify, Zed, Krita, Inkscape, Loupe, Nautilus, kitty, DaVinci Resolve, Blender |
+| Services | PipeWire, Bluetooth, NetworkManager, Tailscale, Syncthing, Avahi (`station.local`), USB automount, screen sharing portals, Synology shares in `/mnt/syno`, read-only SSH for the NAS's Active Backup for Business (`hosts/station/nas-backup.nix`) |
 | Dev tools | zsh with Starship, zoxide, fzf, eza and bat, git, gh, neovim, mise, uv, ripgrep, fd, jq, chafa, make, Docker, nix-ld (for prebuilt binaries like mise's Godot), Claude Code, Codex, T3 Code |
 | Theme | Graphite (neutral greys, cornflower blue accent) everywhere, Bibata cursor, Papirus icons, Inter and Victor Mono Nerd Font, `wallpapers/dark-turns.jpg` |
 | Upkeep | weekly garbage collection and store optimisation, 10 boot menu entries kept |
