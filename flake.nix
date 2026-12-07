@@ -48,6 +48,7 @@
         "wineWow64Packages"
         "deno"
         "yt-dlp"
+        "fluxer-bin"
         "dms-shell"
       ];
 
