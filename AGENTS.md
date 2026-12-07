@@ -85,3 +85,11 @@ rm -f "$block"
 - Use semantic line breaks in Markdown files: one sentence or thought per line.
 
 <!-- END ground-rules -->
+
+# This repo
+
+## Public repo
+
+- This repo is public, so never commit or push sensitive information.
+  That means passwords, tokens, private keys, credentials files and personal details.
+- Keep secrets in root-only files on the machine and only reference their path, like `hosts/station/nas.nix` does.
