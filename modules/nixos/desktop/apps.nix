@@ -1,4 +1,4 @@
-# Apps every desktop gets: browsers, password manager, Discord, Signal, WhatsApp, Spotify, Notion, Krita, Inkscape, image viewer, file manager
+# Apps every desktop gets: browsers, password manager, Discord, Fluxer, Signal, Element, WhatsApp, Spotify, Notion, Krita, Inkscape, image viewer, file manager
 # and small GUI tools.
 {
   config,
@@ -33,7 +33,11 @@ lib.mkIf config.my.desktop.enable {
     mullvad-browser # privacy browser (Tor Browser without Tor)
     bitwarden-desktop # password manager
     discord
+    fluxer-bin # Discord-like chat
     signal-desktop # messaging
+    # Matrix client. Electron doesn't recognise niri as a desktop, so point it
+    # at gnome-keyring explicitly, or it refuses to open its encrypted database.
+    (element-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
     spotify
     krita # painting
     inkscape # vector graphics
