@@ -67,11 +67,13 @@ lib.mkIf cfg.enable {
 
   # The text consoles and the login screen use the theme palette. Order:
   # black, red, green, yellow, blue, magenta, cyan, white, then the bright
-  # versions. Color 0 is the background and color 7 the text.
+  # versions. Color 0 is the background and color 7 the text. The background
+  # is pure black, like the login screen. It has to be set from boot: the
+  # console never redraws the strip below the last text row.
   console.colors =
     with theme.palette;
     map (lib.removePrefix "#") [
-      base
+      "#000000"
       red
       green
       yellow

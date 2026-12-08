@@ -31,7 +31,7 @@ const ART_W: usize = 42;
 // From dark to bright.
 const RAMP: &[u8] = b".,-~:;=!*#$@";
 // Pure black (256-color 16). The Linux console maps it to palette color 0,
-// which main sets to black.
+// which is black there (console.colors in modules/nixos/desktop/sessions.nix).
 const BLACK: Color = Color::AnsiValue(16);
 // Console color 4, the accent (cornflower).
 const ACCENT: Color = Color::DarkBlue;
@@ -152,21 +152,23 @@ struct Screen {
 
 impl Screen {
     fn draw(&self, out: &mut impl Write, yaw: f64) -> io::Result<()> {
-        queue!(
-            out,
-            cursor::Hide,
-            SetBackgroundColor(BLACK),
-            SetForegroundColor(ACCENT)
-        )?;
+        queue!(out, SetBackgroundColor(BLACK), SetForegroundColor(ACCENT))?;
         for (row, line) in render(yaw).iter().enumerate() {
             queue!(out, cursor::MoveTo(0, row as u16), Print(line))?;
         }
 
         let top = ART_H as u16 + 1;
+        // The real cursor stays hidden: it would blink every time a frame moves
+        // it. A steady "_" after the focused field shows where you type.
+        let (user_cursor, password_cursor) = if self.on_password {
+            ("", "_")
+        } else {
+            ("_", "")
+        };
         let stars = "*".repeat(self.password.chars().count());
         let lines = [
-            format!("login: {}", self.user),
-            format!("password: {stars}"),
+            format!("login: {}{user_cursor}", self.user),
+            format!("password: {stars}{password_cursor}"),
             String::new(),
             self.message.clone(),
         ];
@@ -180,13 +182,6 @@ impl Screen {
             )?;
         }
 
-        // The cursor at the end of the focused field.
-        let (row, col) = if self.on_password {
-            (top + 1, lines[1].chars().count())
-        } else {
-            (top, lines[0].chars().count())
-        };
-        queue!(out, cursor::MoveTo(col as u16, row), cursor::Show)?;
         out.flush()
     }
 
@@ -209,7 +204,7 @@ fn run(out: &mut impl Write, greetd: &mut Greetd, user: String, cmd: &[String]) 
     let mut yaw = 0.0;
     loop {
         screen.draw(out, yaw)?;
-        yaw += 0.06;
+        yaw += 0.045;
         if !event::poll(Duration::from_millis(33))? {
             continue;
         }
@@ -262,16 +257,17 @@ fn main() -> io::Result<()> {
 
     let mut out = io::stdout();
     terminal::enable_raw_mode()?;
-    // On the Linux console, make palette color 0 pure black. Other terminals
-    // ignore this.
-    write!(out, "\x1b]P0000000")?;
-    queue!(out, SetBackgroundColor(BLACK), Clear(ClearType::All))?;
+    queue!(
+        out,
+        SetBackgroundColor(BLACK),
+        Clear(ClearType::All),
+        cursor::Hide
+    )?;
 
     let result = run(&mut out, &mut greetd, user.clone(), cmd);
 
-    // Put the terminal back: normal mode, normal palette and colors.
+    // Put the terminal back: normal mode and colors.
     terminal::disable_raw_mode()?;
-    write!(out, "\x1b]R")?;
     queue!(
         out,
         ResetColor,
