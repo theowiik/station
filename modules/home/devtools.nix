@@ -41,6 +41,7 @@ lib.mkIf osConfig.my.devtools.enable {
     fd
     jq
     btop
+    gdu # disk usage browser in the terminal (gdu ~)
     tree
     chafa # show images in the terminal (kitty supports real images)
     file
