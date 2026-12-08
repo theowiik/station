@@ -8,22 +8,6 @@
 let
   cfg = config.my.desktop;
   theme = config.my.theme;
-  niri = config.programs.niri.package;
-  hyprland = config.programs.hyprland.package;
-
-  # What the login screen runs for each session.
-  sessionCommands = {
-    niri = lib.getExe' niri "niri-session";
-    hyprland = lib.getExe' hyprland "start-hyprland";
-  };
-
-  # The sessions the login screen offers. Only these two: the Hyprland
-  # package also ships a UWSM session, which this config does not set up.
-  sessionDir = pkgs.runCommand "greeter-wayland-sessions" { } ''
-    mkdir -p $out
-    cp ${niri}/share/wayland-sessions/niri.desktop $out/
-    cp ${hyprland}/share/wayland-sessions/hyprland.desktop $out/
-  '';
 in
 lib.mkIf cfg.enable {
   # Niri from nixpkgs. The module also sets up what the niri wiki asks for:
@@ -55,6 +39,10 @@ lib.mkIf cfg.enable {
     excludePackages = [ pkgs.matugen ];
   };
 
+  # The power profile switch in the DMS control center. DMS turned this on by
+  # itself before it was renamed to Dux Shell (NixOS 26.11).
+  services.power-profiles-daemon.enable = true;
+
   environment.sessionVariables = {
     # Electron and Chromium apps (Discord) run as native Wayland clients.
     NIXOS_OZONE_WL = "1";
@@ -65,33 +53,41 @@ lib.mkIf cfg.enable {
     QT_QPA_PLATFORMTHEME = "qt5ct";
   };
 
-  # Text login screen (greetd with tuigreet). It needs no GPU acceleration,
-  # so a compositor that fails to start can never lock you out: pick the
-  # other session instead. F3 opens the session list.
-  services.greetd = {
+  # Graphical login screen (Dux greeter on greetd), running in its own niri
+  # instance with the same monitor layout as the session, so it fills every
+  # monitor at its own resolution. If niri ever fails to start, log in on a
+  # text console instead (Ctrl+Alt+F2).
+  services.displayManager.dux-greeter = {
     enable = true;
-    useTextGreeter = true;
-    settings.default_session = {
-      user = "greeter";
-      command = lib.escapeShellArgs [
-        (lib.getExe pkgs.tuigreet)
-        "--time"
-        "--remember"
-        "--remember-user-session"
-        "--asterisks"
-        "--greeting"
-        "Welcome to ${config.networking.hostName}"
-        "--sessions"
-        "${sessionDir}"
-        "--cmd"
-        sessionCommands.${cfg.defaultSession}
-        "--theme"
-        "border=blue;text=white;prompt=blue;time=cyan;action=cyan;button=blue;container=black;input=white"
-      ];
-    };
-  };
+    compositor.name = "niri";
+    compositor.customConfig = ''
+      input {
+          keyboard {
+              xkb {
+                  layout "${config.my.locale.keyboardLayout}"
+              }
+              numlock
+          }
+      }
 
-  # The text consoles and the login screen use the theme palette. Order:
+      ${cfg.niri.outputs}
+
+      ${lib.optionalString (cfg.niri.renderDevice != null) ''
+        debug {
+            render-drm-device "${cfg.niri.renderDevice}"
+        }
+      ''}
+
+      hotkey-overlay {
+          skip-at-startup
+      }
+    '';
+    # Copy my DMS settings and wallpaper so the greeter looks like the desktop.
+    configHome = config.users.users.${config.my.user.name}.home;
+  };
+  services.displayManager.defaultSession = cfg.defaultSession;
+
+  # The text consoles use the theme palette. Order:
   # black, red, green, yellow, blue, magenta, cyan, white, then the bright
   # versions. Color 0 is the background and color 7 the text.
   console.colors =

@@ -1,5 +1,5 @@
 # One dark theme for everything: the desktop shell, the terminal, GTK and Qt
-# apps, both compositors, the lock screens and the text login screen.
+# apps, both compositors, the lock screens and the text consoles.
 #
 # This module only holds the values. The desktop modules (NixOS and Home
 # Manager) read them from config.my.theme.

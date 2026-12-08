@@ -26,7 +26,7 @@ A flake only sees files git knows about, so `git add` new files before rebuildin
 | | |
 |---|---|
 | Base | NixOS 26.11 with Home Manager, flakes only (no channels). A few fast-moving tools come from nixos-unstable (see `flake.nix`) |
-| Desktop | niri with DankMaterialShell (bar, launcher, notifications, lock screen). Hyprland with Waybar and fuzzel as the fallback session. Login with greetd and tuigreet |
+| Desktop | niri with DankMaterialShell (bar, launcher, notifications, lock screen). Hyprland with Waybar and fuzzel as the fallback session. Login with greetd and the Dux greeter |
 | GPU | NVIDIA 595 driver with the open kernel modules |
 | Gaming | Steam with Proton-GE, gamemode, gamescope, MangoHud, protontricks, controller rules |
 | Music | `flstudio` launcher for FL Studio under Wine, with WineASIO for low latency through PipeWire. FL Studio itself is installed by hand (see `modules/nixos/flstudio.nix`) |
@@ -64,10 +64,10 @@ wallpapers/
 
 ## Sessions and keys
 
-At the tuigreet login screen, press **F3** to choose niri or Hyprland.
+Pick niri or Hyprland on the login screen.
 It remembers the last choice.
-F12 opens the power menu.
 If a session fails, you land back at the login screen.
+If the login screen itself fails, press Ctrl+Alt+F2 and log in on the text console.
 
 niri (Super is the Windows key):
 

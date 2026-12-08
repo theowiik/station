@@ -102,10 +102,15 @@ lib.mkIf config.my.desktop.enable {
   # Pair clients in the web UI at https://localhost:47990.
   services.sunshine = {
     enable = true;
-    autoStart = true;
+    # Not started at login; start it with `systemctl --user start sunshine`.
+    autoStart = false;
     capSysAdmin = true;
     # Sunshine only encodes with NVENC on Linux when it is built with CUDA.
     package = lib.mkIf config.my.nvidia.enable (pkgs.sunshine.override { cudaSupport = true; });
+    # Only use KMS capture. Without this, Sunshine also tries the screen
+    # sharing portal at startup, which pops up a "share screen" prompt on
+    # every login.
+    settings.capture = "kms";
   };
 
   # The CUDA libraries that build is linked against.
