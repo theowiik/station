@@ -17,6 +17,50 @@ lib.mkIf config.my.desktop.enable {
     alsa.support32Bit = true;
     pulse.enable = true;
     wireplumber.enable = true;
+
+    # Mic noise cancelling: a virtual "Noise Cancelling Mic" source that runs
+    # the default mic through DeepFilterNet. Pick it as the input in apps (or
+    # as the default in pavucontrol); the raw mic stays available as before.
+    # The attenuation limit caps how much noise is removed. The plugin's
+    # default (100 dB) removes everything and makes voices sound muffled and
+    # robotic; raise it if noise still leaks through, lower it if it sounds off.
+    extraConfig.pipewire."99-noise-cancelling" = {
+      "context.modules" = [
+        {
+          name = "libpipewire-module-filter-chain";
+          args = {
+            "node.description" = "Noise Cancelling Mic";
+            "media.name" = "Noise Cancelling Mic";
+            "filter.graph".nodes = [
+              {
+                type = "ladspa";
+                name = "deepfilter";
+                plugin = "${pkgs.deepfilternet}/lib/ladspa/libdeep_filter_ladspa.so";
+                label = "deep_filter_mono";
+                control = {
+                  "Attenuation Limit (dB)" = 30.0;
+                  # Extra frames of internal buffering, so short PipeWire
+                  # buffers don't make it click.
+                  "Min Processing Buffer (frames)" = 2.0;
+                };
+              }
+            ];
+            "audio.rate" = 48000;
+            "audio.position" = [ "MONO" ];
+            "capture.props" = {
+              "node.name" = "capture.deepfilter_source";
+              "node.latency" = "1024/48000";
+              "node.passive" = true;
+            };
+            "playback.props" = {
+              "node.name" = "deepfilter_source";
+              "node.latency" = "1024/48000";
+              "media.class" = "Audio/Source";
+            };
+          };
+        }
+      ];
+    };
   };
 
   # Bluetooth. WirePlumber adds paired headphones as audio devices on its own.
