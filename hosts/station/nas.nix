@@ -5,25 +5,31 @@
 # disconnects after 10 idle minutes, so an offline NAS never holds up boot.
 # Files show up as owned by the main user.
 #
-# The password is not in this repo. It lives in a root-only file on this
-# machine, created once with:
+# The passwords are not in this repo. Each Synology account in `accounts`
+# below has a root-only file on this machine, created once with:
 #
 #   sudo install -m 600 /dev/null /etc/nixos/syno-credentials
 #   sudoedit /etc/nixos/syno-credentials
 #
-# containing the single line `password=<your Synology password>`.
+# containing the single line `password=<that account's password>`.
 { config, lib, ... }:
 let
   host = "syno.local";
-  username = "theo"; # the Synology account
-  credentials = "/etc/nixos/syno-credentials";
 
-  # Add more shares here.
-  shares = [
-    "theo"
-    "wiik"
-    "media"
-  ];
+  # Synology accounts and their credentials files.
+  accounts = {
+    theo = "/etc/nixos/syno-credentials";
+    goblin = "/etc/nixos/syno-credentials-goblin";
+  };
+
+  # Add more shares here, as share = account.
+  shareAccounts = {
+    theo = "theo";
+    wiik = "theo";
+    media = "theo";
+    grengoblins = "goblin";
+  };
+  shares = lib.attrNames shareAccounts;
 
   user = config.my.user.name;
 in
@@ -35,8 +41,8 @@ in
         device = "//${host}/${share}";
         fsType = "cifs";
         options = [
-          "username=${username}"
-          "credentials=${credentials}"
+          "username=${shareAccounts.${share}}"
+          "credentials=${accounts.${shareAccounts.${share}}}"
           "uid=${user}"
           "gid=users"
           "vers=3"
