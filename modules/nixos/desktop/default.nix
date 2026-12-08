@@ -1,8 +1,6 @@
 # The graphical desktop.
 #
-# Niri with DankMaterialShell is the main session. Hyprland with Waybar is a
-# small fallback session that can be picked at the login screen if niri has
-# problems.
+# Niri with DankMaterialShell (Dux Shell).
 { lib, ... }:
 let
   inherit (lib) mkOption types;
@@ -16,19 +14,7 @@ in
   ];
 
   options.my.desktop = {
-    enable = lib.mkEnableOption "the graphical desktop (niri and Hyprland sessions)";
-
-    defaultSession = mkOption {
-      type = types.enum [
-        "niri"
-        "hyprland"
-      ];
-      default = "niri";
-      description = ''
-        Session the login screen starts until the user picks another one.
-        The login screen then remembers the last session per user.
-      '';
-    };
+    enable = lib.mkEnableOption "the graphical desktop (niri)";
 
     niri.renderDevice = mkOption {
       type = types.nullOr types.str;
@@ -57,16 +43,5 @@ in
       '';
     };
 
-    hyprland = {
-      drmDevices = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        example = "/dev/dri/card1";
-        description = ''
-          Value for AQ_DRM_DEVICES: the GPUs Hyprland may use, primary first,
-          separated by colons. null lets Hyprland pick.
-        '';
-      };
-    };
   };
 }

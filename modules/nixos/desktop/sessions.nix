@@ -21,11 +21,6 @@ lib.mkIf cfg.enable {
   # newer). Niri also sets DISPLAY itself, so nothing in this repo sets it.
   environment.systemPackages = [ pkgs.xwayland-satellite ];
 
-  # Hyprland from nixpkgs as the fallback session, started directly (no
-  # UWSM). The module adds xdg-desktop-portal-hyprland for screen sharing.
-  programs.hyprland.enable = true;
-  programs.hyprlock.enable = true;
-
   # DankMaterialShell: bar, launcher, notifications, control center, lock
   # screen, wallpaper, and the polkit, Bluetooth pairing and network secret
   # agents. It runs only in the niri session: the service is wanted by
@@ -46,48 +41,31 @@ lib.mkIf cfg.enable {
   environment.sessionVariables = {
     # Electron and Chromium apps (Discord) run as native Wayland clients.
     NIXOS_OZONE_WL = "1";
-    # The same cursor and Qt theme in both sessions and in every app.
+    # The same cursor and Qt theme in every app.
     XCURSOR_THEME = theme.cursor.name;
     XCURSOR_SIZE = toString theme.cursor.size;
     # qt6ct answers to this name too, so it covers Qt 5 and Qt 6 apps.
     QT_QPA_PLATFORMTHEME = "qt5ct";
   };
 
-  # Graphical login screen (Dux greeter on greetd), running in its own niri
-  # instance with the same monitor layout as the session, so it fills every
-  # monitor at its own resolution. If niri ever fails to start, log in on a
-  # text console instead (Ctrl+Alt+F2).
-  services.displayManager.dux-greeter = {
+  # Text login screen: greetd with a tiny greeter of my own (greeter.py) that
+  # shows only "login:" with my user name filled in, then "password:", and
+  # starts niri. It needs no GPU acceleration, so it works even if niri does
+  # not.
+  services.greetd = {
     enable = true;
-    compositor.name = "niri";
-    compositor.customConfig = ''
-      input {
-          keyboard {
-              xkb {
-                  layout "${config.my.locale.keyboardLayout}"
-              }
-              numlock
-          }
-      }
-
-      ${cfg.niri.outputs}
-
-      ${lib.optionalString (cfg.niri.renderDevice != null) ''
-        debug {
-            render-drm-device "${cfg.niri.renderDevice}"
-        }
-      ''}
-
-      hotkey-overlay {
-          skip-at-startup
-      }
-    '';
-    # Copy my DMS settings and wallpaper so the greeter looks like the desktop.
-    configHome = config.users.users.${config.my.user.name}.home;
+    useTextGreeter = true;
+    settings.default_session = {
+      user = "greeter";
+      command = lib.escapeShellArgs [
+        (lib.getExe (pkgs.writers.writePython3Bin "greeter" { } (builtins.readFile ./greeter.py)))
+        config.my.user.name
+        (lib.getExe' config.programs.niri.package "niri-session")
+      ];
+    };
   };
-  services.displayManager.defaultSession = cfg.defaultSession;
 
-  # The text consoles use the theme palette. Order:
+  # The text consoles and the login screen use the theme palette. Order:
   # black, red, green, yellow, blue, magenta, cyan, white, then the bright
   # versions. Color 0 is the background and color 7 the text.
   console.colors =

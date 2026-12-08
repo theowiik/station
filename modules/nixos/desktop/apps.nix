@@ -46,10 +46,8 @@ lib.mkIf config.my.desktop.enable {
     nautilus # file manager, also the file chooser of the GNOME portal
     file-roller # archives
     pavucontrol # volume control
-    networkmanagerapplet # nm-connection-editor; the tray applet runs only in Hyprland
+    networkmanagerapplet # nm-connection-editor
     wl-clipboard
-    grim # screenshots in Hyprland (niri has its own)
-    slurp
     playerctl # media keys
     libnotify # notify-send
   ];

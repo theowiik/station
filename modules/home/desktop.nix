@@ -52,9 +52,9 @@ lib.mkIf osConfig.my.desktop.enable {
     tray = "never";
   };
 
-  # The network and Bluetooth tray applets would autostart in the niri session
-  # too, where DMS is already the network secret agent and the Bluetooth
-  # pairing agent. The Hyprland config starts both applets itself.
+  # The network and Bluetooth tray applets would autostart in the niri
+  # session, where DMS is already the network secret agent and the Bluetooth
+  # pairing agent.
   xdg.configFile = hideAutostart "nm-applet.desktop" // hideAutostart "blueman.desktop";
 
   xdg.userDirs = {

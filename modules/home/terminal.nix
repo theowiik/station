@@ -83,14 +83,14 @@ lib.mkIf osConfig.my.desktop.enable {
       # The Mono variant of the Nerd Font ("... Nerd Font Mono", same
       # package): its icons are sized to one cell, so icons in `ls` get even
       # gaps. The other variant has wide icons that kitty stretches into the
-      # space after them. Waybar and the rest keep the bigger icons.
+      # space after them. The rest of the desktop keeps the bigger icons.
       name = "${theme.fonts.mono.name} Mono";
       # Victor Mono is narrow, so a bit bigger than the rest of the desktop.
       size = theme.fonts.size + 2;
     };
     settings = {
       window_padding_width = 8;
-      # niri and Hyprland tile the windows, so no title bar.
+      # niri tiles the windows, so no title bar.
       hide_window_decorations = true;
       mouse_hide_wait = -1; # hide the pointer while typing
 

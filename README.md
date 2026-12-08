@@ -26,7 +26,7 @@ A flake only sees files git knows about, so `git add` new files before rebuildin
 | | |
 |---|---|
 | Base | NixOS 26.11 with Home Manager, flakes only (no channels). A few fast-moving tools come from nixos-unstable (see `flake.nix`) |
-| Desktop | niri with DankMaterialShell (bar, launcher, notifications, lock screen). Hyprland with Waybar and fuzzel as the fallback session. Login with greetd and the Dux greeter |
+| Desktop | niri with DankMaterialShell (bar, launcher, notifications, lock screen). Login with greetd and a minimal greeter of my own |
 | GPU | NVIDIA 595 driver with the open kernel modules |
 | Gaming | Steam with Proton-GE, gamemode, gamescope, MangoHud, protontricks, controller rules |
 | Music | `flstudio` launcher for FL Studio under Wine, with WineASIO for low latency through PipeWire. FL Studio itself is installed by hand (see `modules/nixos/flstudio.nix`) |
@@ -53,7 +53,6 @@ modules/
     nvidia.nix  gaming.nix  shell.nix  devtools.nix
   home/                   Home Manager modules, following the same switches
     niri.nix  dms.nix     niri config and DMS settings
-    hyprland.nix          Hyprland, Waybar, fuzzel, mako, hyprlock
     theme.nix             GTK, Qt, cursor and icons
     terminal.nix  shell.nix  devtools.nix  desktop.nix
 pkgs/helium.nix           Helium browser, wrapping the official AppImage
@@ -64,10 +63,7 @@ wallpapers/
 
 ## Sessions and keys
 
-Pick niri or Hyprland on the login screen.
-It remembers the last choice.
-If a session fails, you land back at the login screen.
-If the login screen itself fails, press Ctrl+Alt+F2 and log in on the text console.
+If niri fails, you land back at the login screen.
 
 niri (Super is the Windows key):
 
@@ -86,8 +82,6 @@ niri (Super is the Windows key):
 | Print | screenshot |
 | Super+Shift+/ | all keybinds |
 | Super+Shift+E | quit niri |
-
-Hyprland: Super+D launcher, Super+T terminal, Super+E files, Super+Q close, Super+1–0 workspaces, Super+Shift+1–0 move window, Super+F maximize, Super+Shift+F fullscreen, Super+Alt+L lock, Print area screenshot, Super+Shift+E quit.
 
 ## Gaming notes
 

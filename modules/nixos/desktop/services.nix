@@ -64,8 +64,7 @@ lib.mkIf config.my.desktop.enable {
   };
 
   # Bluetooth. WirePlumber adds paired headphones as audio devices on its own.
-  # Pairing GUI: DMS in the niri session, blueman in the Hyprland session
-  # (and blueman-manager from the launcher in both).
+  # Pairing GUI: DMS, and blueman-manager from the launcher.
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;

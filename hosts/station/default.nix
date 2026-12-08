@@ -46,7 +46,6 @@ in
   my.user.name = "theo";
 
   my.desktop.enable = true;
-  my.desktop.defaultSession = "niri";
   my.nvidia.enable = true;
   my.gaming.enable = true;
   my.flstudio.enable = true;

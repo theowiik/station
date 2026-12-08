@@ -51,7 +51,7 @@ in
     services.udev.packages = [ pkgs.game-devices-udev-rules ];
 
     # Mouse acceleration curve (maccel). It runs in the kernel, below the
-    # compositor, so niri and Hyprland keep their accel profile on "flat".
+    # compositor, so niri keeps its accel profile on "flat".
     # Try values live with `maccel tui` (lost on reboot), then put them here.
     hardware.maccel = {
       enable = true;
