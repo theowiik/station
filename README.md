@@ -25,7 +25,7 @@ A flake only sees files git knows about, so `git add` new files before rebuildin
 
 | | |
 |---|---|
-| Base | NixOS 26.05 with Home Manager, flakes only (no channels). A few fast-moving tools come from nixos-unstable (see `flake.nix`) |
+| Base | NixOS 26.11 with Home Manager, flakes only (no channels). A few fast-moving tools come from nixos-unstable (see `flake.nix`) |
 | Desktop | niri with DankMaterialShell (bar, launcher, notifications, lock screen). Hyprland with Waybar and fuzzel as the fallback session. Login with greetd and tuigreet |
 | GPU | NVIDIA 595 driver with the open kernel modules |
 | Gaming | Steam with Proton-GE, gamemode, gamescope, MangoHud, protontricks, controller rules |
@@ -109,7 +109,7 @@ NixOS goes on its own drive.
 Leave the Windows drive alone.
 Secure Boot must be off in the firmware (Del at power on).
 
-1. Boot the NixOS 26.05 ISO (F11 for the boot menu).
+1. Boot the NixOS 26.11 ISO (F11 for the boot menu).
    Install with "No desktop", the Swedish keyboard and the user `theo`.
 2. Log in on the text console and run:
 

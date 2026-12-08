@@ -2,8 +2,8 @@
   description = "NixOS configuration for my gaming desktop";
 
   inputs = {
-    # NixOS 26.05 "Yarara", the current stable release.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # NixOS 26.11 "Zokor", the current stable release.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Claude Code, Codex and T3 Code release far faster than the stable channel
     # backports them, so those packages come from unstable instead. So does
@@ -15,16 +15,20 @@
     # stable 1.4.6 has.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # The Home Manager branch that matches NixOS 26.05.
+    # The Home Manager branch that matches NixOS 26.11.
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # maccel, a mouse acceleration kernel module with curves for games (like
     # Raw Accel on Windows). Not in nixpkgs; its own flake has the NixOS module.
+    #
+    # Pinned to the commit of Gnarus-G/maccel#129, which fixes the kernel
+    # module build on NixOS 26.11 (Gnarus-G/maccel#128). Once that is merged,
+    # go back to github:Gnarus-G/maccel.
     maccel = {
-      url = "github:Gnarus-G/maccel";
+      url = "github:chrisheib/maccel/0d16625d24f3b8c3d1d82d839599f5bd3be1852c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

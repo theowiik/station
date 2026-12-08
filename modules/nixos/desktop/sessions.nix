@@ -47,12 +47,12 @@ lib.mkIf cfg.enable {
   # agents. It runs only in the niri session: the service is wanted by
   # niri.service, the declarative form of the upstream instruction
   # `systemctl --user add-wants niri.service dms`.
-  programs.dms-shell = {
+  programs.dux-shell = {
     enable = true;
     systemd.target = "niri.service";
     # No matugen, so DMS does not write theme files for other apps. Those are
     # themed from my.theme by Home Manager (modules/home/theme.nix).
-    enableDynamicTheming = false;
+    excludePackages = [ pkgs.matugen ];
   };
 
   environment.sessionVariables = {

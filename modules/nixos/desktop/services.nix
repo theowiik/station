@@ -111,8 +111,10 @@ lib.mkIf config.my.desktop.enable {
   # The CUDA libraries that build is linked against.
   my.unfreePackages = lib.mkIf config.my.nvidia.enable [
     "cuda_cudart"
-    "cuda_cccl"
     "cuda_nvcc"
+    "libnvvm"
+    "cuda_crt"
+    "cccl"
   ];
 
   # The streaming ports, as services.sunshine.openFirewall would open them,

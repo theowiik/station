@@ -59,6 +59,7 @@ lib.mkIf config.my.desktop.enable {
 
   my.unfreePackages = [
     "discord"
+    "discord-unwrapped"
     "spotify"
   ];
 }

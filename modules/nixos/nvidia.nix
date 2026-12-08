@@ -28,7 +28,7 @@ in
     };
 
     hardware.nvidia = {
-      # The highest stable driver branch in nixpkgs (595 in NixOS 26.05).
+      # The highest stable driver branch in nixpkgs (620 in NixOS 26.11).
       branch = "stable";
 
       # Open kernel modules. NVIDIA recommends them for Turing and newer, the

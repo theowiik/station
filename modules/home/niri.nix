@@ -14,7 +14,7 @@ let
   accent = p.${theme.accent};
 
   niri = osConfig.programs.niri.package;
-  dms = lib.getExe osConfig.programs.dms-shell.package;
+  dms = lib.getExe osConfig.programs.dux-shell.package;
   kitty = lib.getExe pkgs.kitty;
   nautilus = lib.getExe pkgs.nautilus;
   wpctl = lib.getExe' osConfig.services.pipewire.wireplumber.package "wpctl";
