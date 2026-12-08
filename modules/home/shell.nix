@@ -235,8 +235,8 @@ lib.mkIf osConfig.my.shell.enable {
       enable = true;
       enableZshIntegration = true;
       defaultCommand = "fd --type f --hidden --exclude .git";
-      fileWidgetCommand = "fd --type f --hidden --exclude .git";
-      changeDirWidgetCommand = "fd --type d --hidden --exclude .git";
+      fileWidget.command = "fd --type f --hidden --exclude .git";
+      changeDirWidget.command = "fd --type d --hidden --exclude .git";
       colors = {
         fg = c.text;
         bg = "-1"; # the terminal background
