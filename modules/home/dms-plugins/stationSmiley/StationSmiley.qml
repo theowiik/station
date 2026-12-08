@@ -229,7 +229,7 @@ PluginComponent {
         PopoutComponent {
             id: popout
 
-            headerText: "Smiley"
+            headerText: "Station"
             showCloseButton: true
 
             // He follows the cursor anywhere in the popout, and looks straight

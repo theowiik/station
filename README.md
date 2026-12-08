@@ -56,6 +56,7 @@ modules/
     theme.nix             GTK, Qt, cursor and icons
     terminal.nix  shell.nix  devtools.nix  desktop.nix
 pkgs/helium.nix           Helium browser, wrapping the official AppImage
+pkgs/station-greeter/     the login screen (Rust), with a spinning smiley
 misc/                     things Nix doesn't set up, one folder per app
   userstyles/             *.user.css for Stylus
 wallpapers/

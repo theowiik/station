@@ -103,7 +103,7 @@ let
         centerWidgets = [
           "music"
           "clock"
-          "pixelSmiley"
+          "stationSmiley"
         ];
         rightWidgets = [
           "systemTray"
@@ -147,7 +147,7 @@ let
 
   # Plugins from ./dms-plugins that are turned on.
   pluginSettings = json "dms-plugin-settings.json" {
-    pixelSmiley.enabled = true;
+    stationSmiley.enabled = true;
     dockerManager = {
       enabled = true;
       terminalApp = "kitty --hold";
@@ -187,7 +187,7 @@ lib.mkIf osConfig.my.desktop.enable {
     run rm -rf "${config.xdg.cacheHome}/quickshell/qmlcache"
   '';
 
-  xdg.configFile."DankMaterialShell/plugins/pixelSmiley".source = ./dms-plugins/pixelSmiley;
+  xdg.configFile."DankMaterialShell/plugins/stationSmiley".source = ./dms-plugins/stationSmiley;
   xdg.configFile."DankMaterialShell/plugins/dockerManager".source =
     pkgs.callPackage ../../pkgs/dms-docker-manager.nix
       { };

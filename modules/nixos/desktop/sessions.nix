@@ -48,17 +48,17 @@ lib.mkIf cfg.enable {
     QT_QPA_PLATFORMTHEME = "qt5ct";
   };
 
-  # Text login screen: greetd with a tiny greeter of my own (greeter.py) that
-  # shows only "login:" with my user name filled in, then "password:", and
-  # starts niri. It needs no GPU acceleration, so it works even if niri does
-  # not.
+  # Text login screen: greetd with a small greeter of my own
+  # (pkgs/station-greeter) that shows a spinning smiley, "login:" with my user
+  # name filled in and "password:", and starts niri. It needs no GPU
+  # acceleration, so it works even if niri does not.
   services.greetd = {
     enable = true;
     useTextGreeter = true;
     settings.default_session = {
       user = "greeter";
       command = lib.escapeShellArgs [
-        (lib.getExe (pkgs.writers.writePython3Bin "greeter" { } (builtins.readFile ./greeter.py)))
+        (lib.getExe (pkgs.callPackage ../../../pkgs/station-greeter { }))
         config.my.user.name
         (lib.getExe' config.programs.niri.package "niri-session")
       ];
