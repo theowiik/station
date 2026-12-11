@@ -1,6 +1,4 @@
-# The graphical desktop.
-#
-# Niri with DankMaterialShell (Dux Shell).
+# niri with DankMaterialShell.
 { lib, ... }:
 let
   inherit (lib) mkOption types;

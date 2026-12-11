@@ -1,8 +1,6 @@
-# Build results from `nix build`.
 result
 result-*
 
-# Editor and OS clutter.
 .direnv/
 *.swp
 *~

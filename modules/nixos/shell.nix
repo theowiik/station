@@ -1,5 +1,4 @@
-# zsh as the login shell. The zsh configuration itself is in
-# modules/home/shell.nix (Home Manager).
+# zsh as the login shell. Configured in modules/home/shell.nix.
 {
   config,
   lib,
@@ -13,7 +12,7 @@
     programs.zsh.enable = true;
     users.users.${config.my.user.name}.shell = pkgs.zsh;
 
-    # Completions for system packages, as the Home Manager zsh module asks.
+    # Completions for system packages, as Home Manager's zsh module asks.
     environment.pathsToLink = [ "/share/zsh" ];
   };
 }

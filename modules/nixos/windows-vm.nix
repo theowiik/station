@@ -1,44 +1,17 @@
-# A Windows 11 virtual machine with KVM, QEMU and libvirt, managed in
-# virt-manager.
+# Windows 11 VM with KVM and libvirt. No GPU passthrough: the 3070 stays on Linux.
 #
-# Nix installs the hypervisor, TPM 2.0 emulation (swtpm) and UEFI firmware
-# that Windows 11 needs, plus the VirtIO drivers as an ISO. The VM itself is
-# created by hand in virt-manager, because its disk image and settings are
-# state that lives in /var/lib/libvirt, not in this repo.
+# Create it once in virt-manager from the Windows 11 ISO: 8-16 GB RAM, 8 CPUs,
+# 80+ GB disk, and "Customize configuration before install":
+#   Firmware UEFI (secboot), CPU host-passthrough (1 socket, 4 cores, 2 threads),
+#   disk bus and NIC VirtIO, plus a CD-ROM with
+#   /run/current-system/sw/share/virtio-win/virtio-win.iso
+# During install, Load driver from viostor\w11\amd64. Afterwards run
+# virtio-win-guest-tools.exe from the CD.
 #
-# The GPU is not passed through. The RTX 3070 drives the monitors and the
-# games here, and VFIO passthrough would take it away from Linux completely.
-# The VM is therefore fast for desktop work and slow for games and 3D.
-#
-# Creating the VM, once:
-#   1. Download the Windows 11 ISO from https://www.microsoft.com/software-download/windows11
-#   2. virt-manager > File > New Virtual Machine > Local install media, pick
-#      the ISO. Give it 8 to 16 GB of RAM and 8 CPUs, and a disk of 80 GB or
-#      more. Tick "Customize configuration before install".
-#   3. In the customize window:
-#        Overview  Firmware: UEFI (the secboot one). A TPM 2.0 is added
-#                  automatically for Windows 11.
-#        CPUs      "Copy host CPU configuration" (host-passthrough). Under
-#                  Topology, set 1 socket, 4 cores, 2 threads for 8 CPUs.
-#        SATA Disk 1  change the bus to VirtIO.
-#        NIC       change the device model to virtio.
-#        Add Hardware > Storage > CD-ROM, with the ISO at
-#                  /run/current-system/sw/share/virtio-win/virtio-win.iso
-#   4. Begin installation. Windows sees no disk at first: click Load driver
-#      and pick the virtio CD's viostor\w11\amd64 folder.
-#   5. After Windows is installed, run virtio-win-guest-tools.exe from the
-#      virtio CD. It installs the remaining drivers and the SPICE agent
-#      (shared clipboard, window resizing).
-#
-# Smooth display over Remote Desktop, set up once in Windows:
-#   1. Give the account a password (RDP refuses accounts without one).
-#   2. Settings > System > Remote Desktop: On.
-#   3. In an admin terminal, allow 60 fps and H.264 4:4:4 (Windows defaults
-#      to 30 fps), then restart Windows:
-#        reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations" /v DWMFRAMEINTERVAL /t REG_DWORD /d 15 /f
-#        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" /v AVC444ModePreferred /t REG_DWORD /d 1 /f
-# After that, `win11` (or "Windows 11" in the app launcher) starts the VM and
-# connects.
+# For `win11`, in Windows: set a password, turn on Remote Desktop, and allow
+# 60 fps and H.264 4:4:4 in an admin terminal, then restart:
+#   reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations" /v DWMFRAMEINTERVAL /t REG_DWORD /d 15 /f
+#   reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" /v AVC444ModePreferred /t REG_DWORD /d 1 /f
 {
   config,
   lib,
@@ -48,18 +21,14 @@
 let
   cfg = config.my.windowsVm;
 
-  # nixpkgs ships the VirtIO drivers as a folder, but the Windows installer
-  # needs them on a CD to load the disk driver, so pack them into an ISO.
+  # The installer needs the drivers on a CD.
   virtioWinIso = pkgs.runCommand "virtio-win-iso" { nativeBuildInputs = [ pkgs.xorriso ]; } ''
     mkdir -p $out/share/virtio-win
     xorriso -as mkisofs -quiet -J -R -V VIRTIO-WIN \
       -o $out/share/virtio-win/virtio-win.iso ${pkgs.virtio-win}
   '';
 
-  # `win11`: starts the VM if it is off and connects over Remote Desktop.
-  # RDP with H.264 is much smoother than the SPICE display in virt-manager,
-  # which tops out around 30 fps. The SDL client asks for the Windows password
-  # in its own dialog, so the desktop entry works without a terminal.
+  # `win11`: starts the VM and connects over RDP, much smoother than SPICE.
   win11 = pkgs.writeShellApplication {
     name = "win11";
     runtimeInputs = [
@@ -78,8 +47,6 @@ let
         exit 1
       }
 
-      # The VM is state in /var/lib/libvirt, not part of this config, so a
-      # fresh machine has the tools but no Windows yet.
       if ! virsh dominfo "$vm" >/dev/null 2>&1; then
         fail "Windows 11 is not installed" \
           "There is no '$vm' VM on this computer. Create it first; the steps are at the top of modules/nixos/windows-vm.nix."
@@ -89,7 +56,6 @@ let
         virsh start "$vm" >/dev/null
       fi
 
-      # Wait for the VM's address, then for Windows to accept RDP.
       ip=""
       for _ in $(seq 1 90); do
         ip=$(virsh domifaddr "$vm" | awk '/ipv4/ { sub(/\/.*/, "", $4); print $4; exit }')
@@ -128,18 +94,14 @@ in
   config = lib.mkIf cfg.enable {
     virtualisation.libvirtd = {
       enable = true;
-      # Emulated TPM 2.0, which Windows 11 requires. UEFI (OVMF) firmware
-      # with Secure Boot comes with QEMU.
+      # TPM 2.0 for Windows 11.
       qemu.swtpm.enable = true;
     };
 
     programs.virt-manager.enable = true;
 
-    # Hand USB devices (a game controller, a USB stick) to the VM from the
-    # virt-manager window.
     virtualisation.spiceUSBRedirection.enable = true;
 
-    # Manage system VMs without a password prompt.
     users.users.${config.my.user.name}.extraGroups = [ "libvirtd" ];
 
     environment.systemPackages = [
@@ -147,7 +109,6 @@ in
       win11
       win11Desktop
     ];
-    # Not linked into /run/current-system/sw by default.
     environment.pathsToLink = [ "/share/virtio-win" ];
   };
 }

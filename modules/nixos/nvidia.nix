@@ -1,7 +1,4 @@
-# Proprietary NVIDIA driver for Turing and newer GPUs, for Wayland.
-#
-# Based on the NixOS wiki NVIDIA page and the Hyprland wiki NVIDIA page
-# (Hyprland 0.55), checked for this repo in November 2026.
+# NVIDIA driver for Wayland.
 { config, lib, ... }:
 let
   cfg = config.my.nvidia;
@@ -18,28 +15,19 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Selects the NVIDIA driver. No X server is enabled by this repo.
     services.xserver.videoDrivers = [ "nvidia" ];
 
     hardware.graphics = {
       enable = true;
-      # 32-bit libraries for Steam, Proton and Wine.
       enable32Bit = true;
     };
 
     hardware.nvidia = {
-      # The highest stable driver branch in nixpkgs (620 in NixOS 26.11).
       branch = "stable";
 
-      # Open kernel modules. NVIDIA recommends them for Turing and newer, the
-      # NixOS wiki prefers them for those GPUs, and the Hyprland wiki says
-      # NVIDIA recommends them for Turing and Ampere. The RTX 3070 is Ampere
-      # (GA104). Since driver 560 this must be set explicitly.
+      # Recommended for Turing and newer; must be set since driver 560.
       open = true;
 
-      # Kernel mode setting, required by Wayland compositors. It is the
-      # default for driver 535 and newer and is set here to make that visible.
-      # With driver 545 and newer it also turns on nvidia-drm.fbdev.
       modesetting.enable = true;
 
       powerManagement.enable = cfg.powerManagement;
@@ -47,30 +35,20 @@ in
       nvidiaSettings = true;
     };
 
-    # The NixOS NVIDIA module loads these only when the X server is enabled.
-    # This setup is Wayland only, and the compositors need nvidia_drm.
+    # Only loaded automatically with an X server.
     boot.kernelModules = [
       "nvidia"
       "nvidia_modeset"
       "nvidia_drm"
     ];
 
-    # The environment variables from the Hyprland NVIDIA wiki that are not
-    # Hyprland specific, set for every session and every app. The Electron
-    # one is NIXOS_OZONE_WL in modules/nixos/desktop/sessions.nix, which is
-    # what that wiki recommends on NixOS.
     environment.sessionVariables = {
-      # Video decoding (VA-API) through nvidia-vaapi-driver, which the NixOS
-      # module installs (hardware.nvidia.videoAcceleration is on by default).
       LIBVA_DRIVER_NAME = "nvidia";
       NVD_BACKEND = "direct";
-      # Use the NVIDIA GLX library (X11 apps through Xwayland).
       __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     };
 
-    # Niri wiki, "Nvidia": the driver keeps freed buffers in its pool, so niri
-    # can use close to 1 GiB of VRAM instead of about 100 MiB. This
-    # application profile is the documented fix.
+    # Otherwise niri can hold about 1 GiB of VRAM (niri wiki, "Nvidia").
     environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json".text =
       builtins.toJSON {
         rules = [

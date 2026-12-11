@@ -1,20 +1,11 @@
-# Lets the Synology NAS back this machine up with Active Backup for Business.
-#
-# The NAS pulls: it logs in here over SSH as root with its own key and runs
-# rsync. This machine never gets any access to the NAS.
-#
-# The key can only read. Its forced command allows nothing but rsync in sender
-# mode, run as abb-backup, a user that can read every file
-# (CAP_DAC_READ_SEARCH) but write none. ABB sends paths and options inside the
-# rsync protocol (-s), so rrsync cannot be used.
-#
-# SSH is only open to the NAS, and only with keys. Every command the key runs
-# is logged: `journalctl -t abb-rrsync`.
+# Synology Active Backup for Business pulls backups over SSH as root.
+# The key only allows rsync in sender mode, run as abb-backup, which can read
+# everything but write nothing. ABB passes paths inside the rsync protocol, so
+# rrsync can't be used. Logged as `journalctl -t abb-rrsync`.
 { pkgs, ... }:
 let
   nasAddress = "192.168.0.217";
 
-  # Public half of the key ABB uses. The private half is uploaded in ABB.
   nasKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBe0n1WDK2UVsX5vHRtCz7nYMDoF4GY1FIWnUVmLiZ6I syno-abb-backup";
 
   readOnlyRsync = pkgs.writeShellScript "abb-rrsync" ''
@@ -39,7 +30,6 @@ in
 {
   services.openssh = {
     enable = true;
-    # Opened below for the NAS only.
     openFirewall = false;
     settings = {
       PasswordAuthentication = false;

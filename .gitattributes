@@ -1,5 +1,4 @@
-# These files are used on Linux. Keep LF line endings even when the repo is
-# edited on Windows.
+# Keep LF line endings on Windows.
 * text=auto eol=lf
 
 # Encrypted with git-crypt, so they can't be read on GitHub.

@@ -8,20 +8,16 @@
 ==/UserStyle== */
 
 @-moz-document domain("beerizer.com") {
-  /* Shops other than Systembolaget: the logo grid above the list and the
-     shop picker in the search box. */
+  /* Other shops. */
   #select-shop,
   #search-box .select-shop-wrapper,
 
-  /* Header buttons: light/dark switch, log in, country, and the
-     Alerts/Lists/Stash/Purchases/Cart row. */
+  /* Header buttons. */
   #theme-toggle,
   #new-nav-header .nav-extras,
   #new-nav-header .nav-secondary,
 
-  /* Promos and ads: the premium banners between and after the beers (they
-     change wording, so this hides anything in the list that isn't a beer),
-     "Buying beers is easy", Bundle Maker and the big premium box. */
+  /* Promos and ads. Banners change wording, so hide all non-beer rows. */
   .beer-table > :not(.beer-row),
   .alert:has(a[href*="premium"]),
   .promo-bundle-maker,

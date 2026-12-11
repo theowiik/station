@@ -1,7 +1,4 @@
-# `yt`: a small yt-dlp wrapper.
-#   yt audio <link>   best audio as MP3 into the current directory
-#   yt video <link>   best video (MP4) into the current directory
-# Extra arguments go to yt-dlp, e.g. `yt video <link> -f 'bv[height<=1080]+ba'`.
+# yt audio|video <link> [yt-dlp options]: download into the current directory.
 {
   lib,
   pkgs,
@@ -14,7 +11,7 @@ let
     runtimeInputs = with pkgs; [
       yt-dlp
       ffmpeg
-      deno # JavaScript runtime yt-dlp needs for YouTube's player challenges
+      deno # for YouTube's player challenges
     ];
     text = ''
       usage() {

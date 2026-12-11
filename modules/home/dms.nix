@@ -1,12 +1,5 @@
-# DankMaterialShell user settings: colors, fonts, wallpaper and the bar layout.
-#
-# DMS keeps its settings in ~/.config/DankMaterialShell/settings.json and
-# ~/.local/state/DankMaterialShell/session.json and rewrites those files
-# whenever something is changed in its settings window. A read-only file from
-# the Nix store would break that, so instead every Home Manager activation
-# (every rebuild and every boot) merges the keys below into those files.
-# These keys always follow this repo; every other DMS setting stays editable
-# in DMS itself.
+# DMS rewrites its own settings files, so each activation merges these keys in
+# instead. Everything else stays editable in DMS.
 {
   config,
   lib,
@@ -19,7 +12,7 @@ let
   p = theme.palette;
   accent = p.${theme.accent};
 
-  # Mix two #rrggbb colors: `mix a b 0.3` is 30 % of a and 70 % of b.
+  # `mix a b 0.3` is 30 % of a and 70 % of b.
   channels =
     hex:
     map (i: lib.fromHexString (builtins.substring i 2 (lib.removePrefix "#" hex))) [
@@ -39,7 +32,6 @@ let
 
   json = name: value: pkgs.writeText name (builtins.toJSON value);
 
-  # A DMS color theme built from the palette, in the DMS custom theme format.
   dmsTheme = json "dms-theme.json" {
     inherit (theme) name;
     dark = {
@@ -72,24 +64,21 @@ let
     customThemeFile = "${dmsTheme}";
     fontFamily = theme.fonts.sans.name;
     monoFontFamily = theme.fonts.mono.name;
-    # GTK and Qt apps are themed by Home Manager (modules/home/theme.nix).
     gtkThemingEnabled = false;
     qtThemingEnabled = false;
 
-    # Idle (in seconds, 0 = never): turn the monitors off after 30 minutes,
-    # any input wakes them. Never lock or suspend on its own.
+    # Monitors off after 30 minutes; never lock or suspend.
     acMonitorTimeout = 1800;
     acLockTimeout = 0;
     acSuspendTimeout = 0;
 
-    # The top bar. This is a list, so it replaces the whole bar config in DMS
-    # on every activation: change the bar here, not in DMS.
+    # Replaces the whole bar config: change it here, not in DMS.
     barConfigs = [
       {
         id = "default";
         name = "Main Bar";
         enabled = true;
-        position = 0; # top
+        position = 0;
         screenPreferences = [ "all" ];
         showOnLastDisplay = true;
         leftWidgets = [
@@ -97,9 +86,7 @@ let
           "workspaceSwitcher"
           "focusedWindow"
         ];
-        # DMS centers the middle widget of an odd-length list on the screen
-        # (or the gap between the two middle ones of an even-length list), so
-        # keep this odd for the clock to sit in the middle.
+        # Keep this odd so the clock sits in the middle.
         centerWidgets = [
           "music"
           "clock"
@@ -145,7 +132,6 @@ let
     isLightMode = false;
   };
 
-  # Plugins from ./dms-plugins that are turned on.
   pluginSettings = json "dms-plugin-settings.json" {
     stationSmiley.enabled = true;
     dockerManager = {
@@ -154,7 +140,7 @@ let
     };
   };
 
-  # Merge the keys of $2 into the JSON file $1, or create $1 from $2.
+  # Merge the keys of $2 into the JSON file $1.
   mergeJson = pkgs.writeShellScript "merge-json" ''
     set -euo pipefail
     export PATH=${
@@ -181,9 +167,7 @@ lib.mkIf osConfig.my.desktop.enable {
     run ${mergeJson} "${config.xdg.configHome}/DankMaterialShell/settings.json" ${settings}
     run ${mergeJson} "${config.xdg.stateHome}/DankMaterialShell/session.json" ${session}
     run ${mergeJson} "${config.xdg.configHome}/DankMaterialShell/plugin_settings.json" ${pluginSettings}
-    # Quickshell caches compiled QML and only recompiles a file when its
-    # modification time changes. Every file in the Nix store has the same
-    # time, so an updated plugin would keep running its old code.
+    # Quickshell only recompiles QML when mtimes change, and store mtimes don't.
     run rm -rf "${config.xdg.cacheHome}/quickshell/qmlcache"
   '';
 

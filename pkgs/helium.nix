@@ -1,11 +1,4 @@
-# Helium browser (https://helium.computer), a Chromium-based browser.
-#
-# Not in nixpkgs, so this wraps the official x86_64 AppImage from
-# github.com/imputnet/helium-linux. The hash pins the exact file.
-#
-# To update: change version, then put the new sha256 of
-# helium-<version>-x86_64.AppImage in hash (GitHub shows it on the release
-# page, or build once and copy the hash from the error).
+# Helium browser, wrapping the official AppImage.
 {
   lib,
   appimageTools,
@@ -25,14 +18,10 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
-  # niri spawns binds from a short-lived "Command Spawner" thread, and
-  # bubblewrap's --die-with-parent kills the sandbox as soon as that thread
-  # exits, so Mod+B almost never opened a window. Without it the browser
-  # survives; it still exits normally when its last window closes.
+  # niri spawns from a short-lived thread, and --die-with-parent killed the
+  # browser as soon as it exited.
   dieWithParent = false;
 
-  # The desktop file says Exec=helium and Icon=helium, which match the
-  # wrapper name and the icon below.
   extraInstallCommands = ''
     install -Dm444 ${contents}/helium.desktop -t $out/share/applications
     install -Dm444 ${contents}/usr/share/icons/hicolor/256x256/apps/helium.png \

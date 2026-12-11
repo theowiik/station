@@ -1,6 +1,4 @@
-# niri configuration (~/.config/niri/config.kdl), based on the default config
-# of niri 26.04. The file is checked with `niri validate` when the system is
-# built, so a broken config fails the build instead of the login.
+# niri config, checked with `niri validate` at build time.
 {
   lib,
   pkgs,
@@ -21,7 +19,6 @@ let
   playerctl = lib.getExe pkgs.playerctl;
   wayscriber = lib.getExe pkgs.wayscriber;
 
-  # A bind that calls DankMaterialShell over IPC, for example
   # `dmsCall "spotlight toggle"` runs `dms ipc call spotlight toggle`.
   dmsCall =
     args:
@@ -41,7 +38,6 @@ let
     }
   '';
 
-  # Start Steam in the tray at login when gaming is enabled.
   steamStartup = lib.optionalString osConfig.my.gaming.enable ''
     spawn-at-startup "${lib.getExe osConfig.programs.steam.package}" "-silent"
   '';
@@ -62,19 +58,17 @@ let
             natural-scroll
         }
 
-        // No mouse acceleration: pointer speed follows the mouse 1:1.
+        // No mouse acceleration.
         mouse {
             accel-profile "flat"
         }
     }
 
-    // Monitors (my.desktop.niri.outputs). Without blocks, niri detects them.
     ${desktop.niri.outputs}
 
     layout {
         gaps 16
         center-focused-column "never"
-        // A window alone on a workspace sits in the middle, not at the left.
         always-center-single-column
 
         preset-column-widths {
@@ -85,7 +79,6 @@ let
 
         default-column-width { proportion 0.5; }
 
-        // DMS draws the wallpaper behind the workspaces.
         background-color "transparent"
 
         focus-ring {
@@ -111,7 +104,6 @@ let
 
     prefer-no-csd
 
-    // Mod+Shift+/ shows the hotkey overlay.
     hotkey-overlay {
         skip-at-startup
     }
@@ -122,11 +114,20 @@ let
 
     ${steamStartup}
 
-    // Steam notifications are separate windows. Put them in a corner
-    // (niri wiki, Application Issues).
+    // Steam notifications in a corner.
     window-rule {
         match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
         default-floating-position x=10 y=10 relative-to="bottom-right"
+    }
+
+    // Blur behind kitty's transparent background.
+    window-rule {
+        match app-id="kitty"
+        // Otherwise the focus ring color shows through.
+        draw-border-with-background false
+        background-effect {
+            blur true
+        }
     }
 
     binds {
@@ -278,12 +279,8 @@ let
     niri validate --config ${kdl}
     cp ${kdl} $out
   '';
-  # niri-help: the binds block of the config above as a readable list. The
-  # comments in the block become section headings, and a bind shows its
-  # hotkey-overlay-title, or else its action with store paths shortened.
-  # `niri-help <word>` keeps only the binds that mention that word.
-  # The binds shown first under "Get started", in plain words. A key that is
-  # no longer bound in the config is left out, so this list cannot lie.
+  # niri-help: the binds above as a list, with their comments as headings.
+  # Shown first. Keys no longer bound are left out.
   getStarted = [
     [
       "Mod+T"

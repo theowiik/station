@@ -1,4 +1,4 @@
-# Desktop helpers that run in both sessions, user folders and default apps.
+# USB automount, user folders and default apps.
 { lib, osConfig, ... }:
 let
   # Hide a system XDG autostart entry for this user.
@@ -11,7 +11,6 @@ let
     '';
   };
 
-  # Common video formats, opened with Celluloid.
   videoTypes = [
     "video/mp4"
     "video/x-matroska"
@@ -27,7 +26,6 @@ let
     "video/x-m4v"
   ];
 
-  # Common image formats, opened with Loupe.
   imageTypes = [
     "image/png"
     "image/jpeg"
@@ -42,9 +40,7 @@ let
   ];
 in
 lib.mkIf osConfig.my.desktop.enable {
-  # Mount USB drives as soon as they are plugged in, with a notification.
-  # No tray icon, because that would make the service wait for a tray.target
-  # that neither session starts. Mounted drives show up in the file manager.
+  # No tray: it would wait for a tray.target neither session starts.
   services.udiskie = {
     enable = true;
     automount = true;
@@ -52,9 +48,7 @@ lib.mkIf osConfig.my.desktop.enable {
     tray = "never";
   };
 
-  # The network and Bluetooth tray applets would autostart in the niri
-  # session, where DMS is already the network secret agent and the Bluetooth
-  # pairing agent.
+  # DMS already handles network and Bluetooth, so hide their applets.
   xdg.configFile = hideAutostart "nm-applet.desktop" // hideAutostart "blueman.desktop";
 
   xdg.userDirs = {
@@ -70,9 +64,7 @@ lib.mkIf osConfig.my.desktop.enable {
       "x-scheme-handler/https" = "helium.desktop";
       "inode/directory" = "org.gnome.Nautilus.desktop";
     }
-    # Celluloid (installed in modules/nixos/desktop/apps.nix) for video.
     // lib.genAttrs videoTypes (_: "io.github.celluloid_player.Celluloid.desktop")
-    # Loupe (modules/nixos/desktop/apps.nix) for images.
     // lib.genAttrs imageTypes (_: "org.gnome.Loupe.desktop");
   };
 }

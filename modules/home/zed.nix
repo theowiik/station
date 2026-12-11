@@ -1,7 +1,4 @@
-# Zed editor with declarative settings, colors and fonts from my.theme (the
-# theme itself is in zed-theme.nix). Home Manager merges these settings into
-# settings.json on every rebuild, so settings changed in Zed's UI are kept
-# unless they are set here.
+# Zed. Settings changed in its UI are kept unless they're set here.
 {
   config,
   lib,
@@ -13,7 +10,7 @@ let
   theme = osConfig.my.theme;
 in
 lib.mkIf osConfig.my.desktop.enable {
-  # nixpkgs names the CLI `zeditor`; add `zed` like on other systems.
+  # nixpkgs calls the CLI `zeditor`.
   home.packages = [
     (pkgs.runCommand "zed-alias" { } ''
       mkdir -p $out/bin
@@ -23,10 +20,8 @@ lib.mkIf osConfig.my.desktop.enable {
 
   programs.zed-editor = {
     enable = true;
-    # Written to ~/.config/zed/themes/station.json.
     themes.station = import ./zed-theme.nix theme;
-    # Downloaded by Zed from its extension registry on first start, not by
-    # Nix, so the version is not pinned. Zed keeps it updated.
+    # Installed by Zed, not Nix.
     extensions = [ "jetbrains-new-ui-icons" ];
     userSettings = {
       theme = theme.name;
@@ -34,10 +29,10 @@ lib.mkIf osConfig.my.desktop.enable {
       ui_font_family = theme.fonts.sans.name;
       buffer_font_family = theme.fonts.mono.name;
       terminal.font_family = theme.fonts.mono.name;
-      disable_ai = true; # hides the agent panel, edit predictions and other AI features
+      disable_ai = true;
       debugger.button = false;
-      suggest_extensions = false; # no "install extension X?" prompts when opening files
-      # Zed has no switch that turns collaboration off; this hides it all.
+      suggest_extensions = false;
+      # No switch turns collaboration off, so hide it.
       collaboration_panel.button = false;
       show_call_status_icon = false;
       calls.mute_on_join = true;

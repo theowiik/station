@@ -1,6 +1,4 @@
-# Time zone, language, regional formats and keyboard layout.
-#
-# Each host sets my.locale from one variable at the top of its host file.
+# Time zone, language, formats and keyboard layout.
 { config, lib, ... }:
 let
   inherit (lib) mkOption types;
@@ -53,7 +51,6 @@ in
     ] (_: cfg.formats);
 
     services.xserver.xkb.layout = cfg.keyboardLayout;
-    # The console (and so the text login screen) uses the same layout.
     console.useXkbConfig = true;
   };
 }

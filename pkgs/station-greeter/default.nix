@@ -1,8 +1,4 @@
-# station-greeter: my minimal greetd login screen, with the smiley from the
-# DMS bar spinning above the password prompt. See src/main.rs.
-#
-# To update the crates: `cargo update` in this folder (for example in
-# `nix shell nixpkgs#cargo`), then rebuild.
+# The greetd login screen, with Station spinning. Update crates with `cargo update`.
 {
   lib,
   rustPlatform,

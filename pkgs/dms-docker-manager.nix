@@ -1,12 +1,6 @@
-# Docker Manager (https://github.com/LuckShiba/DmsDockerManager), a
-# DankMaterialShell bar widget for Docker containers.
-#
-# Built from my fork at a commit with a fix for Docker 29, which upstream
-# does not have yet (LuckShiba/DmsDockerManager#14). Once that is merged,
-# switch owner to LuckShiba and rev to a release.
-#
-# To update: change rev, then put the new hash in hash (build once and copy
-# it from the error).
+# Docker Manager, a DMS bar widget for Docker containers.
+# From my fork with a Docker 29 fix (LuckShiba/DmsDockerManager#14);
+# switch back to upstream once it's merged.
 {
   lib,
   stdenvNoCC,
@@ -23,7 +17,6 @@ stdenvNoCC.mkDerivation {
     hash = "sha256-rpMVku/e/sDzky1CZgISiYUiqAHiro5JND1x2J/x9xk=";
   };
 
-  # The plugin is the QML files and plugin.json, used as they are.
   installPhase = ''
     runHook preInstall
     mkdir -p $out

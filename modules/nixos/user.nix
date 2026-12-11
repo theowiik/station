@@ -1,4 +1,4 @@
-# The main user, and Home Manager (as a NixOS module) for that user.
+# The main user, with Home Manager.
 { config, lib, ... }:
 let
   cfg = config.my.user;
@@ -25,14 +25,13 @@ in
         "wheel"
         "networkmanager"
       ];
-      # No password in the repo. Set it once with `passwd` (see README.md).
+      # No password in the repo. Set it with `passwd`.
     };
 
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      # If a file that Home Manager manages already exists (for example one a
-      # program wrote on its first start), move it aside instead of failing.
+      # Move files Home Manager wants to manage aside instead of failing.
       backupFileExtension = "hm-backup";
       overwriteBackup = true;
 

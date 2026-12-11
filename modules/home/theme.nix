@@ -1,5 +1,4 @@
-# GTK, Qt, cursor and icons from my.theme, so apps match the shell and the
-# terminal.
+# GTK, Qt, cursor and icons from my.theme.
 {
   lib,
   pkgs,
@@ -11,8 +10,7 @@ let
   p = theme.palette;
   accent = p.${theme.accent};
 
-  # Colors for adw-gtk3 (GTK 3) and libadwaita (GTK 4). Both read these
-  # named colors from the user CSS.
+  # Read by adw-gtk3 (GTK 3) and libadwaita (GTK 4).
   gtkCss = ''
     /* ${theme.name}, generated from my.theme by modules/home/theme.nix. */
     @define-color accent_color ${accent};
@@ -68,11 +66,10 @@ let
     @define-color theme_unfocused_selected_fg_color @accent_fg_color;
   '';
 
-  # qt5ct and qt6ct color scheme. One color per QPalette role, in this
-  # order: WindowText, Button, Light, Midlight, Dark, Mid, Text, BrightText,
-  # ButtonText, Base, Window, Shadow, Highlight, HighlightedText, Link,
-  # LinkVisited, AlternateBase, NoRole, ToolTipBase, ToolTipText,
-  # PlaceholderText.
+  # qt5ct/qt6ct, one color per QPalette role in order: WindowText, Button,
+  # Light, Midlight, Dark, Mid, Text, BrightText, ButtonText, Base, Window,
+  # Shadow, Highlight, HighlightedText, Link, LinkVisited, AlternateBase,
+  # NoRole, ToolTipBase, ToolTipText, PlaceholderText.
   qtRoles = lib.concatStringsSep ", ";
   activeColors = with p; [
     text
@@ -133,7 +130,6 @@ let
       custom_palette = true;
       color_scheme_path = "${qtColorScheme}";
       icon_theme = theme.icons.name;
-      # File dialogs through the portal, the same ones GTK apps use.
       standard_dialogs = "xdgdesktopportal";
     };
     Fonts = {
@@ -166,8 +162,7 @@ lib.mkIf osConfig.my.desktop.enable {
     gtk4.extraCss = gtkCss;
   };
 
-  # QT_QPA_PLATFORMTHEME itself is set for all sessions in
-  # modules/nixos/desktop/sessions.nix.
+  # QT_QPA_PLATFORMTHEME is set in modules/nixos/desktop/sessions.nix.
   qt = {
     enable = true;
     platformTheme.name = "qtct";

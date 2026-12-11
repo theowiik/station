@@ -1,4 +1,4 @@
-# Fonts: the theme fonts plus a broad default set with emoji and CJK.
+# Theme fonts plus defaults with emoji and CJK.
 {
   config,
   lib,
@@ -10,7 +10,6 @@ let
 in
 lib.mkIf config.my.desktop.enable {
   fonts = {
-    # DejaVu, Liberation, FreeFont, TeX Gyre, Unifont and Noto Color Emoji.
     enableDefaultPackages = true;
 
     packages = [

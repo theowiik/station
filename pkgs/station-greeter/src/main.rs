@@ -1,16 +1,6 @@
-//! A minimal greetd login screen. At the top left, Station, the smiley from
-//! the DMS bar (modules/home/dms-plugins/stationSmiley), spins as ASCII art.
-//! Below it are "login:" with the user name filled in and "password:", which
-//! has the focus and shows a star per character.
-//!
-//! Keys: type to edit the focused field, Backspace, Ctrl+U to clear it, Tab
-//! or the arrow keys to switch fields, Enter to log in.
-//!
+//! greetd login screen with Station spinning as ASCII art.
 //! Usage: station-greeter <default user> <session command...>
-//!
-//! It talks to greetd over its socket (GREETD_SOCK). Each message is a 32-bit
-//! length in native byte order followed by that many bytes of JSON. See
-//! greetd-ipc(7).
+//! Talks to greetd over GREETD_SOCK (greetd-ipc(7)).
 
 use crossterm::{
     cursor,
@@ -24,16 +14,13 @@ use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
-// Size of the smiley in characters. Characters are about twice as tall as
-// they are wide, so it is twice as wide as it is tall to look round.
+// Characters are about twice as tall as wide.
 const ART_H: usize = 21;
 const ART_W: usize = 42;
-// From dark to bright.
 const RAMP: &[u8] = b".,-~:;=!*#$@";
-// Pure black (256-color 16). The Linux console maps it to palette color 0,
-// which is black there (console.colors in modules/nixos/desktop/sessions.nix).
+// Console color 0, black (console.colors in sessions.nix).
 const BLACK: Color = Color::AnsiValue(16);
-// Console color 4, the accent (cornflower).
+// Console color 4, the accent.
 const ACCENT: Color = Color::DarkBlue;
 const TEXT: Color = Color::Grey;
 
@@ -51,7 +38,7 @@ impl Greetd {
         Ok(serde_json::from_slice(&buf)?)
     }
 
-    /// Log in and start the session. The inner error is shown on screen.
+    /// Log in and start the session.
     fn login(
         &mut self,
         user: &str,
@@ -88,8 +75,7 @@ impl Greetd {
     }
 }
 
-/// Whether (x, y) on the flat face, -1 to 1 with y down, is an eye or the
-/// mouth. The same shapes as onFeature in StationSmiley.qml.
+/// Same shapes as onFeature in StationSmiley.qml.
 fn on_feature(x: f64, y: f64, half: f64) -> bool {
     for ex in [-0.28, 0.28] {
         let dx = (x - ex) / 0.1;
@@ -110,10 +96,7 @@ fn on_feature(x: f64, y: f64, half: f64) -> bool {
     (ax - 0.48 - 0.12 * t).hypot(y - 0.2 - 0.11 * t) <= half
 }
 
-/// The smiley as a lit ball turned sideways by yaw, as lines of text. Like
-/// paintFace in StationSmiley.qml: each character is a point on the ball, and
-/// turning it back tells where it is on the face. He has a second face on
-/// the back, so a half turn already shows a face again.
+/// Like paintFace in StationSmiley.qml, turned by yaw. The back has a face too.
 fn render(yaw: f64) -> Vec<String> {
     let (sa, ca) = yaw.sin_cos();
     (0..ART_H)
@@ -158,8 +141,7 @@ impl Screen {
         }
 
         let top = ART_H as u16 + 1;
-        // The real cursor stays hidden: it would blink every time a frame moves
-        // it. A steady "_" after the focused field shows where you type.
+        // A steady "_" instead of the real cursor, which would blink every frame.
         let (user_cursor, password_cursor) = if self.on_password {
             ("", "_")
         } else {
@@ -266,7 +248,6 @@ fn main() -> io::Result<()> {
 
     let result = run(&mut out, &mut greetd, user.clone(), cmd);
 
-    // Put the terminal back: normal mode and colors.
     terminal::disable_raw_mode()?;
     queue!(
         out,

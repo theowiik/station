@@ -1,34 +1,26 @@
-# Zed color theme built from my.theme, so the editor matches GTK, the shell
-# and the terminal. Same roles as modules/home/theme.nix: base for the
-# editor, mantle for panels and bars, surface0-2 for raised and hovered
-# elements. Terminal colors are the ones in modules/home/terminal.nix.
-#
-# Format: https://zed.dev/docs/extensions/themes
+# Zed theme from my.theme (https://zed.dev/docs/extensions/themes).
 theme:
 let
   p = theme.palette;
   accent = p.${theme.accent};
 
-  # Append an alpha channel: `alpha p.red "1a"` is red at 10 %.
+  # `alpha p.red "1a"` is red at 10 %.
   alpha = color: a: color + a;
 
-  # Status colors (errors, git states, ...): text, a faint background and a
-  # border.
+  # Text, faint background and border.
   status = name: color: {
     ${name} = color;
     "${name}.background" = alpha color "1a";
     "${name}.border" = alpha color "4d";
   };
 
-  # Collaborator cursors in Zed; the first one is your own cursor and
-  # selection.
+  # The first is your own cursor and selection.
   player = color: {
     cursor = color;
     background = color;
     selection = alpha color "3d";
   };
 
-  # One syntax highlight.
   hl = color: { inherit color; };
   italic = color: {
     inherit color;
@@ -129,7 +121,7 @@ in
         "version_control.conflict_marker.ours" = alpha p.green "1a";
         "version_control.conflict_marker.theirs" = alpha accent "1a";
 
-        # Terminal, the same colors as kitty
+        # Terminal
         "terminal.background" = p.base;
         "terminal.foreground" = p.text;
         "terminal.bright_foreground" = p.text;

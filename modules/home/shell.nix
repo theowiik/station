@@ -1,6 +1,4 @@
-# Plain zsh: completion, history, autosuggestions and syntax highlighting
-# (all built into Home Manager), a Starship prompt, zoxide, fzf, eza, bat and a
-# few aliases. No framework and no personal repos.
+# zsh, Starship, zoxide, fzf, eza, bat and aliases.
 {
   lib,
   pkgs,
@@ -8,8 +6,7 @@
   ...
 }:
 let
-  # The commands, in the order nix-help lists them. Entries whose name and
-  # command differ also become zsh aliases.
+  # Listed by nix-help. Entries whose name and command differ become aliases.
   aliases = [
     {
       name = "nix-help";
@@ -17,8 +14,6 @@ let
       description = "this overview";
     }
   ]
-  # niri-help and kitty-help come from modules/home/niri.nix and
-  # modules/home/terminal.nix, which only exist with a desktop.
   ++ lib.optionals osConfig.my.desktop.enable [
     {
       name = "niri-help";
@@ -30,11 +25,15 @@ let
       command = "kitty-help";
       description = "kitty keys for tabs, splits and scrollback";
     }
+    {
+      name = "station";
+      command = "station";
+      description = "Station, spinning";
+    }
   ]
   ++ [
     {
       name = "nix-rebuild";
-      # The flake output is picked by hostname.
       command = "sudo nixos-rebuild switch --flake ~/station";
       description = "apply config changes from ~/station";
     }
@@ -43,7 +42,6 @@ let
       command = "nix-update";
       description = "update all flake inputs, or pass input names to update only those";
     }
-    # eza (below) also makes `ls` itself eza, with icons and git status.
     {
       name = "ll";
       command = "eza -l";
@@ -83,6 +81,8 @@ let
     printf '  ~/station            edit here, then run nix-rebuild\n'
     printf '  ~/station/README.md  install notes and layout of the repo\n'
   '';
+
+  pill = color: text: "[](fg:${color})[${text}](bg:${color} fg:crust)[](fg:${color}) ";
 in
 lib.mkIf osConfig.my.shell.enable {
   home.packages = [ nixHelp ];
@@ -92,8 +92,6 @@ lib.mkIf osConfig.my.shell.enable {
     enableCompletion = true;
     autosuggestion = {
       enable = true;
-      # Grey suggestions from history first, then from Tab completion, so file
-      # and command names show up even when they are not in the history yet.
       strategy = [
         "history"
         "completion"
@@ -119,13 +117,7 @@ lib.mkIf osConfig.my.shell.enable {
     '';
   };
 
-  # The prompt, two lines:
-  #
-  #   ~/station   main !1 ?2   nix-shell  took 3s
-  #      (the NixOS logo)
-  #
-  # user@host only shows over SSH. The logo on the second line turns red when
-  # the last command failed. Colors are the shared palette (modules/nixos/theme.nix).
+  # user@host only shows over SSH.
   programs.starship = {
     enable = true;
     enableZshIntegration = true;
@@ -149,84 +141,79 @@ lib.mkIf osConfig.my.shell.enable {
         "$line_break"
         "$character"
       ];
+      right_format = "$time";
 
+      # Root in red.
       username = {
-        format = "[$user]($style)";
-        style_user = "bold mauve";
-        style_root = "bold red";
+        format = "[](fg:pink)[$user]($style)";
+        style_user = "bg:pink fg:crust";
+        style_root = "bold bg:red fg:crust";
       };
       hostname = {
-        format = "[@$hostname]($style) ";
-        style = "bold mauve";
+        format = "[@$hostname](bg:pink fg:crust)[](fg:pink) ";
       };
 
       directory = {
-        format = "[$path]($style)[$read_only]($read_only_style) ";
-        style = "bold lavender";
+        format = pill "lavender" " $path$read_only";
         truncation_length = 4;
         truncation_symbol = "…/";
         truncate_to_repo = false;
         read_only = " 󰌾";
-        read_only_style = "red";
       };
 
       git_branch = {
-        format = "[$symbol$branch]($style) ";
-        symbol = " ";
-        style = "bold mauve";
+        format = pill "mauve" "$symbol$branch";
+        symbol = " ";
       };
-      git_state.style = "bold yellow";
-      git_status = {
-        format = "([$all_status$ahead_behind]($style) )";
-        style = "peach";
-      };
+      git_state.format = "(${pill "yellow" "$state( $progress_current/$progress_total)"})";
+      git_status.format = "(${pill "peach" "$all_status$ahead_behind"})";
 
       nix_shell = {
-        format = "[$symbol$state]($style) ";
-        symbol = " ";
-        style = "bold sapphire";
+        format = pill "sapphire" "$symbol$state";
+        symbol = "󱄅 ";
         impure_msg = "nix-shell";
         pure_msg = "pure";
       };
 
       python = {
-        format = "[$symbol$version( \\($virtualenv\\))]($style) ";
-        symbol = " ";
-        style = "yellow";
+        format = pill "yellow" "$symbol$version( \\($virtualenv\\))";
+        symbol = " ";
       };
       nodejs = {
-        format = "[$symbol$version]($style) ";
-        symbol = " ";
-        style = "green";
+        format = pill "green" "$symbol$version";
+        symbol = " ";
       };
       rust = {
-        format = "[$symbol$version]($style) ";
-        symbol = " ";
-        style = "peach";
+        format = pill "peach" "$symbol$version";
+        symbol = " ";
       };
 
       cmd_duration = {
-        format = "[took $duration]($style)";
+        format = "[󰔟 $duration]($style)";
         style = "overlay1";
         min_time = 2000;
       };
 
+      time = {
+        disabled = false;
+        format = "[󰥔 $time]($style)";
+        time_format = "%H:%M";
+        style = "overlay1";
+      };
+
       character = {
-        success_symbol = "[ ](bold green)"; # the space keeps the logo apart from what you type
+        success_symbol = "[ ](bold green)";
         error_symbol = "[ ](bold red)";
       };
     };
   };
 
-  # `z proj` jumps to the most used directory matching "proj"; `zi` picks one
-  # with fzf.
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
   };
 
-  # Fuzzy finder. Ctrl+R searches history, Ctrl+T inserts a file path, Alt+C
-  # cds into a subdirectory. fd lists the files, so .gitignore is respected.
+  # fd respects .gitignore.
   programs.fzf =
     let
       c = osConfig.my.theme.palette;
@@ -239,7 +226,7 @@ lib.mkIf osConfig.my.shell.enable {
       changeDirWidget.command = "fd --type d --hidden --exclude .git";
       colors = {
         fg = c.text;
-        bg = "-1"; # the terminal background
+        bg = "-1";
         hl = c.${osConfig.my.theme.accent};
         "fg+" = c.text;
         "bg+" = c.surface1;
@@ -254,7 +241,6 @@ lib.mkIf osConfig.my.shell.enable {
       };
     };
 
-  # ls replacement: `ls` is eza with icons (from the Nerd Font) and git status.
   programs.eza = {
     enable = true;
     enableZshIntegration = true;
@@ -262,8 +248,7 @@ lib.mkIf osConfig.my.shell.enable {
     git = true;
   };
 
-  # cat with syntax highlighting and git changes in the margin. The "ansi"
-  # theme uses the terminal's own colors, so it follows the Graphite palette.
+  # "ansi" uses the terminal's colors.
   programs.bat = {
     enable = true;
     config.theme = "ansi";

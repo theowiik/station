@@ -1,4 +1,4 @@
-# kitty, the terminal the keybinds open.
+# kitty and the fastfetch greeting.
 {
   lib,
   pkgs,
@@ -10,13 +10,20 @@ let
   c = theme.palette;
   accent = c.${theme.accent};
 
-  # Tab title pieces for kitty: a text color ({fmt.fg._rrggbb}), and the bell
-  # and activity marks in red after the title.
+  smileyLogo = pkgs.runCommand "station-smiley-logo" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+    python3 ${./station-smiley.py} '${accent}' '${c.crust}' > $out
+  '';
+
+  # `station`: Station spins until a key is pressed.
+  station = pkgs.writeShellScriptBin "station" ''
+    exec ${lib.getExe pkgs.python3} ${./station-smiley.py} --spin '${accent}' '${c.crust}' 28
+  '';
+
+  # Tab title pieces: a text color, and red bell/activity marks.
   fg = color: "{fmt.fg._${lib.removePrefix "#" color}}";
   bell = " ${fg c.red}{bell_symbol}{activity_symbol}";
 
-  # The kitty defaults worth knowing. kitty calls a split a "window"; a real
-  # window is an "OS window".
+  # kitty calls a split a "window".
   kittyHelp = pkgs.writeShellScriptBin "kitty-help" ''
     if [ -t 1 ]; then b=$'\e[1m'; d=$'\e[2m'; r=$'\e[0m'; else b= d= r=; fi
     cat <<EOF
@@ -52,8 +59,6 @@ let
     EOF
   '';
 
-  # The 16 terminal colors from the shared palette. The bright colors are the
-  # lighter shade of each where the palette has one.
   ansi = [
     c.surface2
     c.red
@@ -74,47 +79,102 @@ let
   ];
 in
 lib.mkIf osConfig.my.desktop.enable {
-  home.packages = [ kittyHelp ];
+  home.packages = [
+    kittyHelp
+    station
+  ];
+
+  programs.fastfetch = {
+    enable = true;
+    settings = {
+      logo = {
+        # Raw logos can't be measured, so give the size.
+        type = "file-raw";
+        source = "${smileyLogo}";
+        width = 14;
+        height = 7;
+        padding.right = 2;
+      };
+      display.separator = "  ";
+      modules = [
+        "title"
+        {
+          type = "os";
+          key = "󱄅";
+          keyColor = "blue";
+        }
+        {
+          type = "wm";
+          key = "󰖭";
+          keyColor = "magenta";
+        }
+        {
+          type = "shell";
+          key = "󰆍";
+          keyColor = "green";
+        }
+        {
+          type = "uptime";
+          key = "󰔟";
+          keyColor = "yellow";
+        }
+        {
+          type = "memory";
+          key = "󰍛";
+          keyColor = "cyan";
+        }
+        "break"
+        {
+          type = "colors";
+          symbol = "circle";
+        }
+      ];
+    };
+  };
+  programs.zsh.initContent = ''
+    [[ $TERM == xterm-kitty ]] && fastfetch
+  '';
 
   programs.kitty = {
     enable = true;
     shellIntegration.enableZshIntegration = true;
     font = {
-      # The Mono variant of the Nerd Font ("... Nerd Font Mono", same
-      # package): its icons are sized to one cell, so icons in `ls` get even
-      # gaps. The other variant has wide icons that kitty stretches into the
-      # space after them. The rest of the desktop keeps the bigger icons.
+      # The Mono variant has one-cell icons, so `ls` gets even gaps.
       name = "${theme.fonts.mono.name} Mono";
-      # Victor Mono is narrow, so a bit bigger than the rest of the desktop.
       size = theme.fonts.size + 2;
     };
     settings = {
       window_padding_width = 8;
-      # niri tiles the windows, so no title bar.
       hide_window_decorations = true;
-      mouse_hide_wait = -1; # hide the pointer while typing
+      mouse_hide_wait = -1;
 
-      # Tabs in a sidebar on the left, shown once there are two or more. Flat
-      # rows: the current tab is lighter, bold and marked with an accent bar on
-      # the left; the others blend into the sidebar with a dimmed number.
       tab_bar_edge = "left";
       tab_bar_style = "separator";
       tab_bar_background = c.mantle;
-      active_tab_foreground = c.text;
-      active_tab_background = c.surface1;
+      active_tab_foreground = c.crust;
+      active_tab_background = accent;
       active_tab_font_style = "bold";
       inactive_tab_foreground = c.overlay2;
       inactive_tab_background = c.mantle;
       inactive_tab_font_style = "normal";
-      active_tab_title_template = "${fg accent}▌{fmt.fg.tab} {index}  {title}${bell}";
-      # Starts with a color code: kitty drops leading spaces from a setting,
-      # and these two line the title up with the active tab's.
-      tab_title_template = "{fmt.fg.tab}  ${fg c.overlay0}{index}{fmt.fg.tab}  {title}${bell}";
+      bell_on_tab = "󰂞 ";
+      tab_activity_symbol = "󰐾 ";
+      active_tab_title_template = "{fmt.fg.tab} 󰄛 {index}  {title}${bell}";
+      # Starts with a color code, since kitty drops leading spaces.
+      tab_title_template = "{fmt.fg.tab}   ${fg c.overlay0}{index}{fmt.fg.tab}  {title}${bell}";
 
       foreground = c.text;
       background = c.base;
+      # niri blurs what's behind.
+      background_opacity = "0.9";
       cursor = accent;
       cursor_text_color = c.base;
+      cursor_shape = "beam";
+      cursor_blink_interval = "0.6 ease-in-out";
+      cursor_trail = 3;
+      cursor_trail_decay = "0.1 0.4";
+      cursor_trail_start_threshold = 2;
+      cursor_trail_color = c.pink;
       selection_foreground = c.text;
       selection_background = c.surface2;
     }

@@ -1,15 +1,9 @@
-# One dark theme for everything: the desktop shell, the terminal, GTK and Qt
-# apps, both compositors, the lock screens and the text login screen.
-#
-# This module only holds the values. The desktop modules (NixOS and Home
-# Manager) read them from config.my.theme.
+# Theme values. The desktop modules read them from config.my.theme.
 { lib, pkgs, ... }:
 let
   inherit (lib) mkOption types;
 
-  # Something with a name that comes from a package: a font family, an icon
-  # theme, a GTK theme. Each field has its own default, so a host can
-  # override one of them alone.
+  # A font, icon theme or GTK theme. Each field can be overridden alone.
   namedPackage =
     description: defaults:
     mkOption {
@@ -43,11 +37,8 @@ in
     palette = mkOption {
       type = types.attrsOf types.str;
       description = "Named colors as #rrggbb.";
-      # Graphite: neutral greys with GitHub-dark colors, and a cornflower blue
-      # accent. The keys are Catppuccin's role names (base, surface0, text,
-      # mauve, ...) because the modules use them; the values are not
-      # Catppuccin. From darkest to lightest: crust, mantle, base, surface0-2,
-      # overlay0-2, subtext0-1, text.
+      # Catppuccin's role names, not its colors. Darkest to lightest: crust,
+      # mantle, base, surface0-2, overlay0-2, subtext0-1, text.
       default = {
         rosewater = "#ffdcd7";
         flamingo = "#ffa198";
@@ -91,8 +82,8 @@ in
         package = pkgs.inter;
       };
       mono = namedPackage "Monospace font for the terminal and code." {
-        name = "DankMono Nerd Font"; # Dank Mono, with cursive italics
-        # Paid font, encrypted in the repo with git-crypt (fonts/).
+        name = "DankMono Nerd Font";
+        # Paid, encrypted with git-crypt.
         package = pkgs.runCommand "dank-mono-nerd-font" { } ''
           install -Dm444 -t $out/share/fonts/opentype ${../../fonts/dank-mono}/*.otf
         '';
@@ -114,7 +105,6 @@ in
     cursor = {
       name = mkOption {
         type = types.str;
-        # Black with a white outline, neutral like the palette.
         default = "Bibata-Modern-Classic";
         description = "Cursor theme name.";
       };
@@ -133,8 +123,7 @@ in
 
     icons = namedPackage "Icon theme." {
       name = "Papirus-Dark";
-      # Papirus, with blue folder icons, the closest of its colors to the
-      # cornflower accent.
+      # Blue folders, closest to the accent.
       package = pkgs.papirus-icon-theme.override { color = "blue"; };
     };
 
