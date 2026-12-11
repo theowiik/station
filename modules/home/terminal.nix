@@ -14,9 +14,9 @@ let
     python3 ${./station-smiley.py} '${accent}' '${c.crust}' > $out
   '';
 
-  # `station`: Station spins until a key is pressed.
+  # `station`: Station spins full screen until a key is pressed.
   station = pkgs.writeShellScriptBin "station" ''
-    exec ${lib.getExe pkgs.python3} ${./station-smiley.py} --spin '${accent}' '${c.crust}' 28
+    exec ${lib.getExe pkgs.python3} ${./station-smiley.py} --spin '${accent}' '${c.crust}'
   '';
 
   # Tab title pieces: a text color, and red bell/activity marks.

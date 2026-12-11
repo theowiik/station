@@ -1,9 +1,11 @@
 # Prints Station as an n by n pixel ball, like paintFace in StationSmiley.qml:
 # half blocks for the terminal, an SVG with --svg, or spinning with --spin.
 # Usage: python3 station-smiley.py [--svg|--spin] <skin #rrggbb> <ink #rrggbb> [n]
+# --spin fills the terminal and ignores n.
 # At 16 pixels his eyes slant and he looks angry. 14 is friendly.
 import math
 import select
+import shutil
 import sys
 import termios
 import tty
@@ -92,28 +94,38 @@ def frame(n, skin, ink, yaw=0.0):
     return lines
 
 
-def spin(n, skin, ink):
-    """Spins him in place until a key is pressed."""
+def spin(skin, ink):
+    """Spins him, centered, until a key is pressed."""
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
-    rows = (n + 1) // 2
+    size = None
     yaw = 0.0
     try:
         tty.setcbreak(fd)
-        sys.stdout.write("\x1b[?25l")
+        # Alternate screen, so the scrollback comes back afterwards.
+        sys.stdout.write("\x1b[?1049h\x1b[?25l")
         while True:
-            sys.stdout.write("\n".join(frame(n, skin, ink, yaw)) + "\n")
+            cols, rows = shutil.get_terminal_size()
+            if (cols, rows) != size:
+                size = (cols, rows)
+                sys.stdout.write("\x1b[2J")
+            # Half of what fits, but at least 14 pixels where there's room.
+            fit = min(cols, rows * 2)
+            n = min(fit, max(14, fit // 2)) // 2 * 2
+            top = (rows - n // 2) // 2 + 1
+            left = (cols - n) // 2 + 1
+            for k, line in enumerate(frame(n, skin, ink, yaw)):
+                sys.stdout.write("\x1b[%d;%dH%s" % (top + k, left, line))
             sys.stdout.flush()
             if select.select([sys.stdin], [], [], 1 / 30)[0]:
                 sys.stdin.read(1)
                 break
-            sys.stdout.write("\x1b[%dA" % rows)
             yaw += 2 * math.pi / 90
     except KeyboardInterrupt:
         pass
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
-        sys.stdout.write("\x1b[?25h")
+        sys.stdout.write("\x1b[?25h\x1b[?1049l")
         sys.stdout.flush()
 
 
@@ -125,7 +137,7 @@ def main():
     if mode == "--svg":
         svg(n, skin, ink)
     elif mode == "--spin":
-        spin(n, skin, ink)
+        spin(skin, ink)
     else:
         print("\n".join(frame(n, skin, ink)))
 
