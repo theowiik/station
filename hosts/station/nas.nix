@@ -25,7 +25,6 @@ let
   # Add more shares here, as share = account.
   shareAccounts = {
     theo = "theo";
-    theo-backups = "theo";
     wiik = "theo";
     media = "theo";
     grengoblins = "goblin";
