@@ -111,6 +111,10 @@ lib.mkIf osConfig.my.shell.enable {
     initContent = ''
       bindkey -e
 
+      if [[ -e ${osConfig.my.theme.fonts.mono.package}/locked ]]; then
+        print -P "%F{yellow}Fonts are locked: run 'git-crypt unlock <key>' in ~/station, then nix-rebuild.%f"
+      fi
+
       function nix-update {
         nix flake update --flake ~/station "$@" && sudo nixos-rebuild switch --flake ~/station
       }

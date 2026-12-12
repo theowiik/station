@@ -86,6 +86,10 @@ in
         # Paid, encrypted with git-crypt.
         package = pkgs.runCommand "dank-mono-nerd-font" { } ''
           install -Dm444 -t $out/share/fonts/opentype ${../../fonts/dank-mono}/*.otf
+          # Still encrypted (no `git-crypt unlock`): leave a marker for the shell.
+          if grep -qa GITCRYPT <(head -c 10 $out/share/fonts/opentype/*Regular.otf); then
+            touch $out/locked
+          fi
         '';
       };
       size = mkOption {
