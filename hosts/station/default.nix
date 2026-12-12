@@ -22,6 +22,7 @@ in
     ./hardware-configuration.nix
     ./nas.nix
     ./nas-backup.nix
+    ./vm.nix
   ];
 
   networking.hostName = "station";
