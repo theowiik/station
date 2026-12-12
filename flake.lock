@@ -58,6 +58,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-codex": {
+      "locked": {
+        "lastModified": 1797039764,
+        "narHash": "sha256-zfFgDIalTDAdho25YzE8UZqy+sj4RvgWVxQsIJ9a3dA=",
+        "owner": "NikoPit",
+        "repo": "nixpkgs",
+        "rev": "98d66418fbcbc7f98bc121fc9f69bb64c1c7ff16",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NikoPit",
+        "repo": "nixpkgs",
+        "rev": "98d66418fbcbc7f98bc121fc9f69bb64c1c7ff16",
+        "type": "github"
+      }
+    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1796840808,
@@ -74,12 +90,36 @@
         "type": "github"
       }
     },
+    "pppsllc": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "dir": "desktop",
+        "lastModified": 1797077224,
+        "narHash": "sha256-+N5qZZfZGCbCzCO2CFk260iwFLGu4JzhpUjLLsMUlm8=",
+        "owner": "theowiik",
+        "repo": "pppsllc-toolbox",
+        "rev": "163290e0b3a31baadbb0cdc1624b1b75235f5e2c",
+        "type": "github"
+      },
+      "original": {
+        "dir": "desktop",
+        "owner": "theowiik",
+        "repo": "pppsllc-toolbox",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
         "maccel": "maccel",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs-codex": "nixpkgs-codex",
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "pppsllc": "pppsllc"
       }
     }
   },

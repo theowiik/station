@@ -10,5 +10,6 @@
     ./yt.nix
     ./devtools.nix
     ./zed.nix
+    ./pppsllc.nix
   ];
 }
