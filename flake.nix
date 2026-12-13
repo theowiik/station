@@ -23,7 +23,7 @@
     # Remove once nixos-unstable has it, and put "codex" back in unstablePackages.
     nixpkgs-codex.url = "github:NikoPit/nixpkgs/98d66418fbcbc7f98bc121fc9f69bb64c1c7ff16";
 
-    # PPPSLLC Mozart and PPPSLLC Kubrick, built from source (modules/home/pppsllc.nix).
+    # PPPSLLC Mozart and PPPSLLC Kubrick, built from source (station/home/pppsllc.nix).
     pppsllc = {
       url = "github:theowiik/pppsllc-toolbox?dir=desktop";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -65,7 +65,7 @@
         // {
           codex = nixpkgs-codex.legacyPackages.${system}.codex;
           inherit (pppsllc.packages.${system}) pppsllc-mozart pppsllc-kubrick;
-          # The apps' icons, for their launcher entries in modules/home/pppsllc.nix.
+          # The apps' icons, for their launcher entries in station/home/pppsllc.nix.
           pppsllc-icons = "${pppsllc}/packaging/icons";
         };
 
@@ -75,16 +75,52 @@
           modules = [
             home-manager.nixosModules.home-manager
             maccel.nixosModules.default
-            ./modules/nixos
+            ./station/nixos
             hostDir
             { nixpkgs.overlays = [ unstableOverlay ]; }
+          ];
+        };
+      # The other machines: lazyterm and the station commands, with standalone Home Manager.
+      mkHome =
+        hostSystem: file:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${hostSystem};
+          modules = [
+            ./lazyterm
+            file
           ];
         };
     in
     {
       nixosConfigurations = {
-        station = mkHost ./hosts/station;
+        station = mkHost ./station;
       };
+
+      homeModules.lazyterm = ./lazyterm;
+
+      homeConfigurations = {
+        mac = mkHome "aarch64-darwin" ./hosts/mac.nix;
+        linux = mkHome "x86_64-linux" ./hosts/linux.nix;
+      };
+
+      # The docs site (docs/), built with Zensical.
+      # `nix run .#docs-serve` previews it with live reload.
+      packages.${system} =
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          zensical = lib.getExe pkgs.zensical;
+          lib = nixpkgs.lib;
+        in
+        {
+          docs = pkgs.runCommand "station-docs" { } ''
+            cp -r ${./docs} docs && chmod -R u+w docs && cd docs
+            ${zensical} build --strict
+            mv site $out
+          '';
+          docs-serve = pkgs.writeShellScriptBin "docs-serve" ''
+            exec ${zensical} serve --config-file "$(git rev-parse --show-toplevel)/docs/mkdocs.yml" "$@"
+          '';
+        };
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
     };

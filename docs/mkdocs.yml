@@ -1,0 +1,31 @@
+site_name: station
+repo_url: https://github.com/theowiik/station
+edit_uri: edit/main/docs/src/
+docs_dir: src
+
+theme:
+  name: material
+  logo: smiley.svg
+  favicon: smiley.svg
+  palette:
+    scheme: slate
+    primary: black
+    accent: blue
+  features:
+    - navigation.instant
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - tables
+  - pymdownx.superfences
+
+nav:
+  - Overview: index.md
+  - Layout: layout.md
+  - Desktop: station.md
+  - lazyterm: lazyterm.md
+  - Other machines: other-computers.md
+  - Theme: theme.md
+  - Commands: commands.md
+  - Maintenance: maintenance.md

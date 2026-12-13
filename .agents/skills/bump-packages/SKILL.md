@@ -1,6 +1,6 @@
 ---
 name: bump-packages
-description: Update everything pinned in the station NixOS flake to its latest sane version, including the flake inputs in flake.lock (nixpkgs, nixpkgs-unstable, home-manager, maccel and others) and the hand-pinned packages in pkgs/ that use a version or rev plus a hash (like Helium and dms-docker-manager). Use this whenever the user asks to bump, update or upgrade packages, versions, the flake, flake.lock, Helium or any pinned package in ~/station, even for a single package, or says something like "uppdatera allt" or "is anything outdated?".
+description: Update everything pinned in the station NixOS flake to its latest sane version, including the flake inputs in flake.lock (nixpkgs, nixpkgs-unstable, home-manager, maccel and others) and the hand-pinned packages in station/pkgs/ that use a version or rev plus a hash (like Helium and dms-docker-manager). Use this whenever the user asks to bump, update or upgrade packages, versions, the flake, flake.lock, Helium or any pinned package in ~/station, even for a single package, or says something like "uppdatera allt" or "is anything outdated?".
 ---
 
 # Bump packages in ~/station
@@ -8,7 +8,7 @@ description: Update everything pinned in the station NixOS flake to its latest s
 The goal is for everything to be on the newest version that makes sense, with the system still building.
 "Makes sense" is the important part: take updates within what is already chosen, and ask before changing a choice.
 
-Don't use the `nix-update` alias.
+Don't use the `station-update` command.
 It also runs `nixos-rebuild switch`, and the user switches themselves.
 
 ## 1. Flake inputs

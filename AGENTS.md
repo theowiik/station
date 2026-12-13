@@ -92,4 +92,12 @@ rm -f "$block"
 
 - This repo is public, so never commit or push sensitive information.
   That means passwords, tokens, private keys, credentials files and personal details.
-- Keep secrets in root-only files on the machine and only reference their path, like `hosts/station/nas.nix` does.
+- Keep secrets in root-only files on the machine and only reference their path, like `station/nas.nix` does.
+
+## Docs
+
+- Start with `docs/src/layout.md`: the docs in `docs/src/` describe the repo.
+- Keep docs (`README.md`, `docs/src/`) short and to the point: tables and commands, not prose.
+- No "my setup" wording and no hardware specs.
+- Never name the smiley; it's just "the smiley".
+- Keep the docs up to date: when a change affects anything they describe, update them in the same change.

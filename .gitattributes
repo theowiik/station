@@ -1,5 +1,2 @@
 # Keep LF line endings on Windows.
 * text=auto eol=lf
-
-# Encrypted with git-crypt, so they can't be read on GitHub.
-fonts/** filter=git-crypt diff=git-crypt

@@ -13,3 +13,6 @@ Thumbs.db
 *.secret
 .env
 keys.txt
+docs/site/
+docs/.cache/
+docs/book/
