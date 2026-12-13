@@ -20,7 +20,8 @@
     };
 
     # Codex 0.177.3 (needed for gpt-6.3-astra), pinned to NixOS/nixpkgs#601122.
-    # Remove once nixos-unstable has it, and put "codex" back in unstablePackages.
+    # Remove once nixos-unstable has it, put "codex" back in unstablePackages,
+    # and drop the t3code override.
     nixpkgs-codex.url = "github:NikoPit/nixpkgs/98d66418fbcbc7f98bc121fc9f69bb64c1c7ff16";
 
     # PPPSLLC Mozart and PPPSLLC Kubrick, built from source (station/home/pppsllc.nix).
@@ -64,6 +65,8 @@
         nixpkgs.lib.genAttrs unstablePackages (name: unstablePkgs.${name})
         // {
           codex = nixpkgs-codex.legacyPackages.${system}.codex;
+          # t3code wraps its own codex onto PATH, so give it the pinned one too.
+          t3code = unstablePkgs.t3code.override { codex = nixpkgs-codex.legacyPackages.${system}.codex; };
           inherit (pppsllc.packages.${system}) pppsllc-mozart pppsllc-kubrick;
           # The apps' icons, for their launcher entries in station/home/pppsllc.nix.
           pppsllc-icons = "${pppsllc}/packaging/icons";
