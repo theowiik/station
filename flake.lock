@@ -58,22 +58,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-codex": {
-      "locked": {
-        "lastModified": 1797039764,
-        "narHash": "sha256-zfFgDIalTDAdho25YzE8UZqy+sj4RvgWVxQsIJ9a3dA=",
-        "owner": "NikoPit",
-        "repo": "nixpkgs",
-        "rev": "98d66418fbcbc7f98bc121fc9f69bb64c1c7ff16",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NikoPit",
-        "repo": "nixpkgs",
-        "rev": "98d66418fbcbc7f98bc121fc9f69bb64c1c7ff16",
-        "type": "github"
-      }
-    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1797333387,
@@ -117,7 +101,6 @@
         "home-manager": "home-manager",
         "maccel": "maccel",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-codex": "nixpkgs-codex",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "pppsllc": "pppsllc"
       }
