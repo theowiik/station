@@ -21,6 +21,7 @@ Works on NixOS, macOS and other Linux.
 | fzf | fuzzy search for history, files and folders |
 | bat | `cat` with syntax highlighting |
 | fd | fast `find` |
+| gdu | see what takes up disk space |
 | kitty | terminal with tabs in a sidebar and splits |
 | fastfetch | greeting with the lazyterm logo |
 

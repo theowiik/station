@@ -37,6 +37,8 @@ let
       e "fd report" "find files with report in the name"
       e "fd -e nix" "find .nix files"
       e "fd -H .env" "include hidden files"
+      e "gdu" "see what takes up disk space, interactively"
+      e "gdu ~/Downloads" "same, for one folder"
 
       h "Jumping around"
       e "z proj" "jump to the folder you use most that matches proj"
@@ -90,6 +92,7 @@ in
     home.packages = [
       lazytermHelp
       pkgs.fd
+      pkgs.gdu
     ];
 
     programs.zsh = {

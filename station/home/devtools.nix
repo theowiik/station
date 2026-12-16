@@ -36,7 +36,6 @@ lib.mkIf osConfig.my.devtools.enable {
     fd
     jq
     btop
-    gdu
     tree
     chafa
     file
