@@ -82,7 +82,17 @@ nix store diff-closures /run/current-system /tmp/new-system
 ## 5. Report
 
 Keep it short.
-List each thing that changed with old and new version, things that were already up to date in one line, and anything skipped or waiting on the user (a new NixOS release, a fork that can go back to upstream, a failed update).
+List every flake input and every hand-pinned package as a checklist, one line each, so nothing is silently left out:
+
+```
+✅ nixpkgs (stable): 2026-12-11 → 2026-12-15
+✅ nixpkgs-unstable: 2026-12-09 → 2026-12-15
+✅ home-manager: already newest
+✅ Helium: 0.23.1.1 → 0.24.0.1
+⚠️ dms-docker-manager: not updated, <why>
+```
+
+Use ✅ for updated or already newest, and ⚠️ for anything skipped, failed or waiting on the user (a new NixOS release, a fork that can go back to upstream).
 Say whether the build passed.
 
 Don't commit or switch unless asked.
