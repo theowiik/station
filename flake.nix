@@ -47,12 +47,16 @@
         "yt-dlp"
         "fluxer-bin"
         "dms-shell"
+        # Discord 1.0.171 on stable can't find its modules. Move back once
+        # nixos-26.11 has the fix (NixOS/nixpkgs#602224).
+        "discord"
       ];
 
       # Built outside the module system, so my.unfreePackages can't reach it.
       unstablePkgs = import nixpkgs-unstable {
         inherit system;
-        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) unstablePackages;
+        config.allowUnfreePredicate =
+          pkg: builtins.elem (nixpkgs.lib.getName pkg) (unstablePackages ++ [ "discord-unwrapped" ]);
       };
 
       unstableOverlay =
